@@ -1,0 +1,14 @@
+# Derleme çıktıları
+build/
+bin/
+*.o
+*.out
+
+# Büyük ham olay günlükleri (özet çıktılar outputs/*.txt ve *.csv takip edilir)
+outputs/*.log
+
+# Sistem ve editör artıkları
+.DS_Store
+*.swp
+__pycache__/
+.venv/
