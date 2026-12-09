@@ -23,11 +23,10 @@
 typedef struct {
     int             id;
     char            ad[MAKS_AD_UZUNLUK];
-    int            *veri;     /* Dinamik dairesel kuyruk dizisi */
+    int            *veri;          /* Dinamik dairesel kuyruk dizisi */
     int             kapasite;
-    int             bas;      /* Çıkarma (dequeue) indeksi */
-    int             son;      /* Ekleme (enqueue) indeksi */
-    int             adet;     /* Mevcut öğe sayısı */
+    uint64_t        okuma_imleci;  /* Linux kfifo benzeri monotonik okuma sayacı */
+    uint64_t        yazma_imleci;  /* Monotonik yazma sayacı; doluluk = yazma - okuma */
 
     /* Senkronizasyon ve izlenebilir kilit alanı */
     pthread_mutex_t ic_kilit;        /* Yalnızca kısa iç durum geçişlerini korur */

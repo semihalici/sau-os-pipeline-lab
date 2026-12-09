@@ -1,6 +1,14 @@
 /*
  * gozcu_rag.c — Çift Katmanlı RAG/WFG Kilitlenme Analizörü gerçekleştirimi.
  *
+ * Döngü tespiti yöntemi (Coffman-Elphick-Shoshani Grafik İndirgeme + Floyd):
+ *   1. Çıkış derecesi sıfır olan (hiçbir kaynağı beklemeyen) düğümler
+ *      kuyruk tabanlı soyma (sink peeling) ile grafikten elenir.
+ *   2. İndirgeme sonunda geriye düğüm kalırsa grafikte kesin döngü vardır.
+ *   3. İndirgenmemiş alt grafik üzerinde Floyd Kaplumbağa-Tavşan yürüyüşü
+ *      yalnızca gerçek döngüye katılan düğümleri (kuyruk düğümlerini dışlayarak)
+ *      çıkarır.
+ *
  * Kilit hiyerarşisi kuralı:
  *   graf_kilidi tutulurken HİÇBİR tampon kilidi alınmaz ve bloke edici
  *   hiçbir çağrı yapılmaz. Kurban uyandırma geri çağırımı (uyandir_cb)
@@ -13,11 +21,6 @@
 
 #include <stdio.h>
 #include <string.h>
-
-/* 3-renkli DFS durumları */
-#define RENK_BEYAZ 0
-#define RENK_GRI   1
-#define RENK_SIYAH 2
 
 /* Döngü düğüm dizisinden dönüşten bağımsız FNV-1a kanonik imza üretir */
 static uint64_t dongu_imzasi_hesapla(const int *dugumler, int uzunluk) {
@@ -42,80 +45,100 @@ static uint64_t dongu_imzasi_hesapla(const int *dugumler, int uzunluk) {
 }
 
 /*
- * Yönlü komşuluk matrisi üzerinde 3-renkli DFS ile ilk döngüyü bulur.
- * Döngü düğümlerini `dongu_cikti` dizisine (döngü sırasıyla) yazar ve uzunluğunu döner.
+ * Yönlü komşuluk matrisi üzerinde Grafik İndirgeme (Sink Peeling) ve
+ * Floyd Kaplumbağa-Tavşan algoritmasıyla tam döngü yolunu çıkarır.
+ * Çevrim yoksa 0, varsa döngü uzunluğunu döndürür.
  */
-static int dfs_dongu_bul(int n, const uint8_t komsu[][MAKS_IS_PARCACIGI],
-                         int *dongu_cikti, int maks_uzunluk) {
-    uint8_t renk[MAKS_IS_PARCACIGI];
-    int ebeveyn[MAKS_IS_PARCACIGI];
-    int yigin_dugum[MAKS_IS_PARCACIGI];
-    int yigin_sonraki[MAKS_IS_PARCACIGI];
+static int graf_indirge_ve_dongu_cikar(int n, const uint8_t komsu[][MAKS_IS_PARCACIGI],
+                                       int *dongu_cikti, int maks_uzunluk) {
+    int cikis_derece[MAKS_IS_PARCACIGI];
+    uint8_t indirgendi[MAKS_IS_PARCACIGI];
+    int kuyruk[MAKS_IS_PARCACIGI];
+    int k_bas = 0;
+    int k_son = 0;
 
-    memset(renk, RENK_BEYAZ, (size_t)n);
-    for (int i = 0; i < n; i++) {
-        ebeveyn[i] = -1;
+    memset(indirgendi, 0, (size_t)n);
+
+    /* 1. Aşama: Çıkış derecelerini hesapla ve beklemeyen (kuyu) düğümleri işaretle */
+    for (int u = 0; u < n; u++) {
+        int d = 0;
+        for (int v = 0; v < n; v++) {
+            if (komsu[u][v]) {
+                d++;
+            }
+        }
+        cikis_derece[u] = d;
+        if (d == 0) {
+            indirgendi[u] = 1;
+            kuyruk[k_son++] = u;
+        }
     }
 
-    for (int bas = 0; bas < n; bas++) {
-        if (renk[bas] != RENK_BEYAZ) {
-            continue;
-        }
-
-        int tepe = 0;
-        yigin_dugum[tepe] = bas;
-        yigin_sonraki[tepe] = 0;
-        renk[bas] = RENK_GRI;
-
-        while (tepe >= 0) {
-            int u = yigin_dugum[tepe];
-            int v = yigin_sonraki[tepe];
-
-            int ilerledi = 0;
-            while (v < n) {
-                yigin_sonraki[tepe] = v + 1;
-                if (!komsu[u][v]) {
-                    v++;
-                    continue;
+    /* 2. Aşama: Kuyu soyma (peeling) — sonlanabilen iş parçacıklarını grafikten çıkar */
+    while (k_bas < k_son) {
+        int biten = kuyruk[k_bas++];
+        for (int u = 0; u < n; u++) {
+            if (!indirgendi[u] && komsu[u][biten]) {
+                cikis_derece[u]--;
+                if (cikis_derece[u] == 0) {
+                    indirgendi[u] = 1;
+                    kuyruk[k_son++] = u;
                 }
+            }
+        }
+    }
 
-                if (renk[v] == RENK_BEYAZ) {
-                    ebeveyn[v] = u;
-                    renk[v] = RENK_GRI;
-                    tepe++;
-                    yigin_dugum[tepe] = v;
-                    yigin_sonraki[tepe] = 0;
-                    ilerledi = 1;
+    /* İndirgenmemiş düğümleri ve indirgenmemiş alt grafikteki ardıllarını belirle */
+    int baslangic = -1;
+    int sonraki[MAKS_IS_PARCACIGI];
+    for (int u = 0; u < n; u++) {
+        sonraki[u] = -1;
+        if (!indirgendi[u]) {
+            if (baslangic < 0) {
+                baslangic = u;
+            }
+            for (int v = 0; v < n; v++) {
+                if (komsu[u][v] && !indirgendi[v]) {
+                    sonraki[u] = v;
                     break;
-                } else if (renk[v] == RENK_GRI) {
-                    /* Geri kenar (back-edge) yakalandı -> kesin döngüsel bekleme! */
-                    int ters[MAKS_IS_PARCACIGI];
-                    int adet = 0;
-                    int cur = u;
-                    ters[adet++] = cur;
-                    while (cur != v && cur != -1 && adet < maks_uzunluk) {
-                        cur = ebeveyn[cur];
-                        if (cur != -1) {
-                            ters[adet++] = cur;
-                        }
-                    }
-                    /* v -> ... -> u sırasına çevir */
-                    for (int k = 0; k < adet; k++) {
-                        dongu_cikti[k] = ters[adet - 1 - k];
-                    }
-                    return adet;
                 }
-                v++;
-            }
-
-            if (!ilerledi) {
-                renk[u] = RENK_SIYAH;
-                tepe--;
             }
         }
     }
 
-    return 0;
+    if (baslangic < 0) {
+        return 0; /* Tüm düğümler indirgendi -> kesin olarak döngü yok */
+    }
+
+    /*
+     * 3. Aşama: Floyd Kaplumbağa-Tavşan yürüyüşü ile indirgenmemiş alt grafikte
+     * yalnızca gerçek döngüye ait bir buluşma noktası saptanır; döngüye dışarıdan
+     * bağlanan kuyruk iş parçacıkları otomatik olarak elenir.
+     */
+    int kaplumbaga = sonraki[baslangic];
+    int tavsan = (kaplumbaga >= 0) ? sonraki[kaplumbaga] : -1;
+    int adim = 0;
+
+    while (kaplumbaga >= 0 && tavsan >= 0 && kaplumbaga != tavsan && adim <= n) {
+        kaplumbaga = sonraki[kaplumbaga];
+        tavsan = (sonraki[tavsan] >= 0) ? sonraki[sonraki[tavsan]] : -1;
+        adim++;
+    }
+
+    if (kaplumbaga < 0 || kaplumbaga != tavsan) {
+        return 0;
+    }
+
+    int adet = 0;
+    int cur = kaplumbaga;
+    do {
+        if (adet < maks_uzunluk) {
+            dongu_cikti[adet++] = cur;
+        }
+        cur = sonraki[cur];
+    } while (cur != kaplumbaga && cur >= 0 && adet < maks_uzunluk);
+
+    return adet;
 }
 
 int gozcu_baslat(gozcu_rag_t *g, const yapilandirma_t *cfg,
@@ -303,7 +326,7 @@ int gozcu_tek_tarama_yap(gozcu_rag_t *g) {
     }
 
     int dongu[MAKS_IS_PARCACIGI];
-    int dongu_uz = dfs_dongu_bul(g->ip_sayisi, wfg, dongu, MAKS_IS_PARCACIGI);
+    int dongu_uz = graf_indirge_ve_dongu_cikar(g->ip_sayisi, wfg, dongu, MAKS_IS_PARCACIGI);
 
     if (dongu_uz >= 2) {
         uint64_t imza = dongu_imzasi_hesapla(dongu, dongu_uz);
@@ -400,7 +423,7 @@ int gozcu_tek_tarama_yap(gozcu_rag_t *g) {
         }
 
         int tdongu[MAKS_IS_PARCACIGI];
-        int tdongu_uz = dfs_dongu_bul(g->kaynak_sayisi, kanal_graf, tdongu, MAKS_TAMPON);
+        int tdongu_uz = graf_indirge_ve_dongu_cikar(g->kaynak_sayisi, kanal_graf, tdongu, MAKS_TAMPON);
         if (tdongu_uz >= 2) {
             uint64_t timza = dongu_imzasi_hesapla(tdongu, tdongu_uz);
             if (!g->aktif_tampon_dongusu || timza != g->son_tampon_dongu_imzasi) {

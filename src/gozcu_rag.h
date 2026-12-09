@@ -3,8 +3,9 @@
  * tabanlı gerçek zamanlı kilitlenme (deadlock) tespit ve kurtarma modülü.
  *
  * Katman 1 (Kilit Düzeyi): İş parçacıklarının tuttuğu ve beklediği tampon
- *   kilitlerinden Bekleme Grafiği (WFG) çıkarır, 3-renkli DFS ile tam döngü
- *   yolunu bulur (örn. C1 --(Kilit:B)--> C3 --(Kilit:A)--> C1).
+ *   kilitlerinden Bekleme Grafiği (WFG) çıkarır; Grafik İndirgeme (Sink
+ *   Peeling) ve Floyd Kaplumbağa-Tavşan yürüyüşüyle tam döngü yolunu bulur
+ *   (örn. C1 --(Kilit:B)--> C3 --(Kilit:A)--> C1).
  * Katman 2 (Tampon Düzeyi): Tüm tüketicileri başka bir dolu tamponda bloke
  *   olmuş tamponlar arasındaki döngüsel kanal bağımlılıklarını tespit eder.
  *

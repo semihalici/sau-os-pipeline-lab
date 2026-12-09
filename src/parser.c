@@ -1,69 +1,168 @@
 /*
- * parser.c — İki geçişli, satır sırasından bağımsız yapılandırma ayrıştırıcısı.
+ * parser.c — Sonlu durumlu sözcük çözümleyici (mini lexer) ve token tabanlı
+ * iki geçişli yapılandırma ayrıştırıcısı.
  *
- * İki geçişli tasarım sayesinde iş parçacığı bağlantı satırları ("P1>A", "A>C1")
- * önek ("P"/"C") varsayımına bağlı kalmadan tanımlı tampon adlarıyla kesin
- * biçimde sınıflandırılır ve zamanlama satırları ("P1:2") herhangi bir sırada
- * yazılabilir.
+ * Her satır önce belirteç (token) dizisine dönüştürülür:
+ *   SOZ_KIMLIK, SOZ_SAYI, SOZ_SOL_KOSE ('['), SOZ_SAG_KOSE (']'),
+ *   SOZ_OK ('>'), SOZ_IKI_NOKTA (':').
+ * Ardından üç ayrı geçişle tamponlar, iş parçacığı topolojisi ve zamanlamalar
+ * satır sırasından bağımsız ve katı sözdizimi denetimiyle doğrulanır.
  */
 
 #define _XOPEN_SOURCE 700
 
 #include "parser.h"
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-typedef struct {
-    char **satirlar;
-    int   *satir_nolari;
-    int    adet;
-    int    kapasite;
-} ham_satirlar_t;
+#define MAKS_SATIR_SOZCUK 12
 
-static void ham_satirlar_serbest(ham_satirlar_t *liste) {
+typedef enum {
+    SOZ_KIMLIK    = 0,
+    SOZ_SAYI      = 1,
+    SOZ_SOL_KOSE  = 2,
+    SOZ_SAG_KOSE  = 3,
+    SOZ_OK        = 4,
+    SOZ_IKI_NOKTA = 5
+} sozcuk_turu_t;
+
+typedef struct {
+    sozcuk_turu_t tur;
+    char          metin[MAKS_AD_UZUNLUK];
+    int           sayi_degeri;
+} sozcuk_t;
+
+typedef struct {
+    sozcuk_t sozcukler[MAKS_SATIR_SOZCUK];
+    int      adet;
+    int      satir_no;
+} token_satiri_t;
+
+typedef struct {
+    token_satiri_t *elemanlar;
+    int             adet;
+    int             kapasite;
+} token_listesi_t;
+
+static void token_listesi_serbest(token_listesi_t *liste) {
     if (liste == NULL) {
         return;
     }
-    for (int i = 0; i < liste->adet; i++) {
-        free(liste->satirlar[i]);
-    }
-    free(liste->satirlar);
-    free(liste->satir_nolari);
-    liste->satirlar = NULL;
-    liste->satir_nolari = NULL;
+    free(liste->elemanlar);
+    liste->elemanlar = NULL;
     liste->adet = 0;
     liste->kapasite = 0;
 }
 
-static int ham_satir_ekle(ham_satirlar_t *liste, const char *metin, int satir_no) {
+static int token_satiri_ekle(token_listesi_t *liste, const token_satiri_t *satir) {
     if (liste->adet >= liste->kapasite) {
         int yeni_kap = (liste->kapasite == 0) ? 32 : liste->kapasite * 2;
-        char **yeni_satirlar = (char **)realloc(liste->satirlar, (size_t)yeni_kap * sizeof(char *));
-        if (yeni_satirlar == NULL) {
+        token_satiri_t *yeni = (token_satiri_t *)realloc(
+            liste->elemanlar, (size_t)yeni_kap * sizeof(token_satiri_t));
+        if (yeni == NULL) {
             return DURUM_HATA_BELLEK;
         }
-        liste->satirlar = yeni_satirlar;
-
-        int *yeni_nolar = (int *)realloc(liste->satir_nolari, (size_t)yeni_kap * sizeof(int));
-        if (yeni_nolar == NULL) {
-            return DURUM_HATA_BELLEK;
-        }
-        liste->satir_nolari = yeni_nolar;
+        liste->elemanlar = yeni;
         liste->kapasite = yeni_kap;
     }
+    liste->elemanlar[liste->adet++] = *satir;
+    return DURUM_TAMAM;
+}
 
-    size_t uzunluk = strlen(metin);
-    char *kopya = (char *)malloc(uzunluk + 1);
-    if (kopya == NULL) {
-        return DURUM_HATA_BELLEK;
+/*
+ * Satırı karakter-karakter tarayıp token dizisi üretir.
+ * Satır içi "//" yorumuna rastlandığında taramayı temizce sonlandırır.
+ */
+static int satiri_cozumle(const char *ham, int satir_no, token_satiri_t *cikti) {
+    memset(cikti, 0, sizeof(*cikti));
+    cikti->satir_no = satir_no;
+
+    const char *p = ham;
+    while (*p != '\0') {
+        while (*p != '\0' && isspace((unsigned char)*p)) {
+            p++;
+        }
+        if (*p == '\0') {
+            break;
+        }
+        if (p[0] == '/' && p[1] == '/') {
+            break; /* Yorum başlangıcı */
+        }
+
+        if (cikti->adet >= MAKS_SATIR_SOZCUK) {
+            fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Satırda beklenenden fazla belirteç var.\n",
+                    satir_no);
+            return DURUM_HATA_SOZDIZIMI;
+        }
+
+        sozcuk_t *s = &cikti->sozcukler[cikti->adet];
+
+        if (*p == '[') {
+            s->tur = SOZ_SOL_KOSE;
+            snprintf(s->metin, sizeof(s->metin), "[");
+            cikti->adet++;
+            p++;
+        } else if (*p == ']') {
+            s->tur = SOZ_SAG_KOSE;
+            snprintf(s->metin, sizeof(s->metin), "]");
+            cikti->adet++;
+            p++;
+        } else if (*p == '>') {
+            s->tur = SOZ_OK;
+            snprintf(s->metin, sizeof(s->metin), ">");
+            cikti->adet++;
+            p++;
+        } else if (*p == ':') {
+            s->tur = SOZ_IKI_NOKTA;
+            snprintf(s->metin, sizeof(s->metin), ":");
+            cikti->adet++;
+            p++;
+        } else if (isdigit((unsigned char)*p) ||
+                   (*p == '-' && isdigit((unsigned char)p[1]))) {
+            /* Tam sayı belirteci */
+            char buf[MAKS_AD_UZUNLUK];
+            size_t len = 0;
+            if (*p == '-') {
+                buf[len++] = *p++;
+            }
+            while (isdigit((unsigned char)*p) && len + 1 < sizeof(buf)) {
+                buf[len++] = *p++;
+            }
+            buf[len] = '\0';
+            if (isalpha((unsigned char)*p) || *p == '_') {
+                fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Geçersiz sayısal ifade: '%s%c...'\n",
+                        satir_no, buf, *p);
+                return DURUM_HATA_SOZDIZIMI;
+            }
+            int deger = 0;
+            if (tam_sayi_oku(buf, &deger) != 0) {
+                fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Sayı taşması veya bozuk değer: '%s'\n",
+                        satir_no, buf);
+                return DURUM_HATA_SOZDIZIMI;
+            }
+            s->tur = SOZ_SAYI;
+            snprintf(s->metin, sizeof(s->metin), "%s", buf);
+            s->sayi_degeri = deger;
+            cikti->adet++;
+        } else if (isalpha((unsigned char)*p) || *p == '_') {
+            /* Kimlik (tampon, iş parçacığı veya yönerge adı) */
+            size_t len = 0;
+            while ((isalnum((unsigned char)*p) || *p == '_') && len + 1 < sizeof(s->metin)) {
+                s->metin[len++] = *p++;
+            }
+            s->metin[len] = '\0';
+            s->tur = SOZ_KIMLIK;
+            cikti->adet++;
+        } else {
+            fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Beklenmeyen karakter: '%c'\n",
+                    satir_no, *p);
+            return DURUM_HATA_SOZDIZIMI;
+        }
     }
-    memcpy(kopya, metin, uzunluk + 1);
 
-    liste->satirlar[liste->adet] = kopya;
-    liste->satir_nolari[liste->adet] = satir_no;
-    liste->adet++;
     return DURUM_TAMAM;
 }
 
@@ -91,11 +190,7 @@ int yapilandirma_ip_bul(const yapilandirma_t *cfg, const char *ad) {
     return -1;
 }
 
-static int tampon_ekle(yapilandirma_t *cfg, const char *ad, int kapasite, int satir_no) {
-    if (ad[0] == '\0' || strlen(ad) >= MAKS_AD_UZUNLUK) {
-        fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Geçersiz tampon adı.\n", satir_no);
-        return DURUM_HATA_SOZDIZIMI;
-    }
+static int tampon_kaydet(yapilandirma_t *cfg, const char *ad, int kapasite, int satir_no) {
     if (kapasite <= 0) {
         fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Tampon '%s' boyutu pozitif olmalıdır (%d).\n",
                 satir_no, ad, kapasite);
@@ -120,14 +215,10 @@ static int tampon_ekle(yapilandirma_t *cfg, const char *ad, int kapasite, int sa
     return DURUM_TAMAM;
 }
 
-static int ip_ekle(yapilandirma_t *cfg, const char *ad, is_parcacigi_rol_t rol,
-                   int giris_id, int cikis_id, int satir_no) {
-    if (ad[0] == '\0' || strlen(ad) >= MAKS_AD_UZUNLUK) {
-        fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Geçersiz iş parçacığı adı.\n", satir_no);
-        return DURUM_HATA_SOZDIZIMI;
-    }
+static int ip_kaydet(yapilandirma_t *cfg, const char *ad, is_parcacigi_rol_t rol,
+                     int giris_id, int cikis_id, int satir_no) {
     if (yapilandirma_tampon_bul(cfg, ad) >= 0) {
-        fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] İş parçacığı adı '%s' bir tampon adıyla çakışıyor.\n",
+        fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] '%s' adı bir tampon adıyla çakışıyor.\n",
                 satir_no, ad);
         return DURUM_HATA_SOZDIZIMI;
     }
@@ -154,54 +245,6 @@ static int ip_ekle(yapilandirma_t *cfg, const char *ad, is_parcacigi_rol_t rol,
     return DURUM_TAMAM;
 }
 
-static int baglanti_ayristir(yapilandirma_t *cfg, char *satir, int satir_no) {
-    char *ilk = strchr(satir, '>');
-    char *ikinci = (ilk != NULL) ? strchr(ilk + 1, '>') : NULL;
-
-    if (ikinci != NULL) {
-        /* 3 parçalı ara işleyici: B>C3>A */
-        if (strchr(ikinci + 1, '>') != NULL) {
-            fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Desteklenmeyen çoklu '>' zinciri: %s\n",
-                    satir_no, satir);
-            return DURUM_HATA_SOZDIZIMI;
-        }
-        *ilk = '\0';
-        *ikinci = '\0';
-
-        char *sol = bosluk_kirp(satir);
-        char *orta = bosluk_kirp(ilk + 1);
-        char *sag = bosluk_kirp(ikinci + 1);
-
-        int giris_id = yapilandirma_tampon_bul(cfg, sol);
-        int cikis_id = yapilandirma_tampon_bul(cfg, sag);
-        if (giris_id < 0 || cikis_id < 0) {
-            fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Ara işleyici '%s' tanımsız tampona bağlı (%s -> %s).\n",
-                    satir_no, orta, sol, sag);
-            return DURUM_HATA_SOZDIZIMI;
-        }
-        return ip_ekle(cfg, orta, ROL_ARA_ISLEYICI, giris_id, cikis_id, satir_no);
-    }
-
-    /* 2 parçalı bağlantı: P1>A (üretici) veya A>C1 (tüketici) */
-    *ilk = '\0';
-    char *sol = bosluk_kirp(satir);
-    char *sag = bosluk_kirp(ilk + 1);
-
-    int sol_tampon = yapilandirma_tampon_bul(cfg, sol);
-    int sag_tampon = yapilandirma_tampon_bul(cfg, sag);
-
-    if (sol_tampon >= 0 && sag_tampon < 0) {
-        return ip_ekle(cfg, sag, ROL_TUKETICI, sol_tampon, -1, satir_no);
-    }
-    if (sag_tampon >= 0 && sol_tampon < 0) {
-        return ip_ekle(cfg, sol, ROL_URETICI, -1, sag_tampon, satir_no);
-    }
-
-    fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Geçersiz bağlantı '%s>%s' (tampon tanımı eksik veya belirsiz).\n",
-            satir_no, sol, sag);
-    return DURUM_HATA_SOZDIZIMI;
-}
-
 int yapilandirma_yukle(const char *dosya_yolu, yapilandirma_t *cfg) {
     if (dosya_yolu == NULL || cfg == NULL) {
         return DURUM_HATA_ARG;
@@ -214,87 +257,74 @@ int yapilandirma_yukle(const char *dosya_yolu, yapilandirma_t *cfg) {
         return DURUM_HATA_DOSYA;
     }
 
-    ham_satirlar_t satirlar = {0};
-    char tampon[MAKS_SATIR_UZUNLUK];
+    token_listesi_t liste = {0};
+    char satir_buf[MAKS_SATIR_UZUNLUK];
     int satir_no = 0;
-    int durum = DURUM_TAMAM;
 
-    while (fgets(tampon, sizeof(tampon), fp) != NULL) {
+    while (fgets(satir_buf, sizeof(satir_buf), fp) != NULL) {
         satir_no++;
-        yorum_temizle(tampon);
-        char *temiz = bosluk_kirp(tampon);
-        if (temiz[0] == '\0') {
-            continue;
-        }
-        durum = ham_satir_ekle(&satirlar, temiz, satir_no);
-        if (durum != DURUM_TAMAM) {
+        token_satiri_t ts;
+        int rc = satiri_cozumle(satir_buf, satir_no, &ts);
+        if (rc != DURUM_TAMAM) {
             fclose(fp);
-            ham_satirlar_serbest(&satirlar);
-            return durum;
+            token_listesi_serbest(&liste);
+            return rc;
+        }
+        if (ts.adet == 0) {
+            continue; /* Boş veya yalnızca yorum satırı */
+        }
+        rc = token_satiri_ekle(&liste, &ts);
+        if (rc != DURUM_TAMAM) {
+            fclose(fp);
+            token_listesi_serbest(&liste);
+            return rc;
         }
     }
     fclose(fp);
 
     /*
-     * 1. GEÇİŞ: Tampon tanımlarını (A[22]), çalışma süresini (t:20) ve
-     * isteğe bağlı mod yönergelerini (mod:kilitlenme) ayıkla.
+     * 1. GEÇİŞ: Tampon tanımlarını (KIMLIK '[' SAYI ']'), t süresini
+     * (t ':' SAYI) ve isteğe bağlı mod yönergesini (mod ':' KIMLIK) işle.
      */
-    for (int i = 0; i < satirlar.adet; i++) {
-        char kopya[MAKS_SATIR_UZUNLUK];
-        snprintf(kopya, sizeof(kopya), "%s", satirlar.satirlar[i]);
-        int no = satirlar.satir_nolari[i];
+    for (int i = 0; i < liste.adet; i++) {
+        const token_satiri_t *ts = &liste.elemanlar[i];
+        const sozcuk_t *s = ts->sozcukler;
 
-        char *ac = strchr(kopya, '[');
-        if (ac != NULL) {
-            char *kapa = strchr(ac + 1, ']');
-            if (kapa == NULL || *(bosluk_kirp(kapa + 1)) != '\0') {
-                fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Bozuk tampon tanımı: %s\n",
-                        no, satirlar.satirlar[i]);
-                ham_satirlar_serbest(&satirlar);
-                return DURUM_HATA_SOZDIZIMI;
+        if (ts->adet == 4 &&
+            s[0].tur == SOZ_KIMLIK &&
+            s[1].tur == SOZ_SOL_KOSE &&
+            s[2].tur == SOZ_SAYI &&
+            s[3].tur == SOZ_SAG_KOSE) {
+            int rc = tampon_kaydet(cfg, s[0].metin, s[2].sayi_degeri, ts->satir_no);
+            if (rc != DURUM_TAMAM) {
+                token_listesi_serbest(&liste);
+                return rc;
             }
-            *ac = '\0';
-            *kapa = '\0';
-            char *ad = bosluk_kirp(kopya);
-            char *boyut_str = bosluk_kirp(ac + 1);
-            int boyut = 0;
-            if (tam_sayi_oku(boyut_str, &boyut) != 0) {
-                fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Geçersiz tampon boyutu: '%s'\n",
-                        no, boyut_str);
-                ham_satirlar_serbest(&satirlar);
-                return DURUM_HATA_SOZDIZIMI;
-            }
-            durum = tampon_ekle(cfg, ad, boyut, no);
-            if (durum != DURUM_TAMAM) {
-                ham_satirlar_serbest(&satirlar);
-                return durum;
-            }
-            continue;
-        }
-
-        char *iki_nokta = strchr(kopya, ':');
-        if (iki_nokta != NULL) {
-            *iki_nokta = '\0';
-            char *anahtar = bosluk_kirp(kopya);
-            char *deger = bosluk_kirp(iki_nokta + 1);
-
-            if (strcmp(anahtar, "t") == 0) {
-                int sn = 0;
-                if (tam_sayi_oku(deger, &sn) != 0 || sn <= 0) {
-                    fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Geçersiz çalışma süresi (t): '%s'\n",
-                            no, deger);
-                    ham_satirlar_serbest(&satirlar);
+        } else if (ts->adet == 3 &&
+                   s[0].tur == SOZ_KIMLIK &&
+                   s[1].tur == SOZ_IKI_NOKTA) {
+            if (strcmp(s[0].metin, "t") == 0) {
+                if (s[2].tur != SOZ_SAYI || s[2].sayi_degeri <= 0) {
+                    fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Geçersiz çalışma süresi (t).\n",
+                            ts->satir_no);
+                    token_listesi_serbest(&liste);
                     return DURUM_HATA_SOZDIZIMI;
                 }
-                cfg->calisma_suresi_sn = sn;
-            } else if (strcmp(anahtar, "mod") == 0) {
-                if (strcmp(deger, "kilitlenme") == 0) {
+                cfg->calisma_suresi_sn = s[2].sayi_degeri;
+            } else if (strcmp(s[0].metin, "mod") == 0) {
+                if (s[2].tur != SOZ_KIMLIK) {
+                    fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Geçersiz mod değeri.\n", ts->satir_no);
+                    token_listesi_serbest(&liste);
+                    return DURUM_HATA_SOZDIZIMI;
+                }
+                if (strcmp(s[2].metin, "kilitlenme") == 0) {
                     cfg->kilitlenme_modu = 1;
-                } else if (strcmp(deger, "normal") == 0) {
+                } else if (strcmp(s[2].metin, "normal") == 0) {
                     cfg->kilitlenme_modu = 0;
                 } else {
-                    fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Bilinmeyen mod: '%s'\n", no, deger);
-                    ham_satirlar_serbest(&satirlar);
+                    fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Bilinmeyen mod: '%s'\n",
+                            ts->satir_no, s[2].metin);
+                    token_listesi_serbest(&liste);
                     return DURUM_HATA_SOZDIZIMI;
                 }
             }
@@ -302,72 +332,103 @@ int yapilandirma_yukle(const char *dosya_yolu, yapilandirma_t *cfg) {
     }
 
     /*
-     * 2. GEÇİŞ: İş parçacığı topolojisini (P1>A, A>C1, B>C3>A) oluştur.
+     * 2. GEÇİŞ: Bağlantı kurallarını çözümle:
+     *   - KIMLIK '>' KIMLIK            (üretici veya saf tüketici)
+     *   - KIMLIK '>' KIMLIK '>' KIMLIK (ara işleyici: B>C3>A)
      */
-    for (int i = 0; i < satirlar.adet; i++) {
-        if (strchr(satirlar.satirlar[i], '>') == NULL) {
-            continue;
-        }
-        char kopya[MAKS_SATIR_UZUNLUK];
-        snprintf(kopya, sizeof(kopya), "%s", satirlar.satirlar[i]);
-        durum = baglanti_ayristir(cfg, kopya, satirlar.satir_nolari[i]);
-        if (durum != DURUM_TAMAM) {
-            ham_satirlar_serbest(&satirlar);
-            return durum;
+    for (int i = 0; i < liste.adet; i++) {
+        const token_satiri_t *ts = &liste.elemanlar[i];
+        const sozcuk_t *s = ts->sozcukler;
+
+        if (ts->adet == 5 &&
+            s[0].tur == SOZ_KIMLIK && s[1].tur == SOZ_OK &&
+            s[2].tur == SOZ_KIMLIK && s[3].tur == SOZ_OK &&
+            s[4].tur == SOZ_KIMLIK) {
+            int giris_id = yapilandirma_tampon_bul(cfg, s[0].metin);
+            int cikis_id = yapilandirma_tampon_bul(cfg, s[4].metin);
+            if (giris_id < 0 || cikis_id < 0) {
+                fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Ara işleyici '%s' tanımsız tampona bağlı (%s -> %s).\n",
+                        ts->satir_no, s[2].metin, s[0].metin, s[4].metin);
+                token_listesi_serbest(&liste);
+                return DURUM_HATA_SOZDIZIMI;
+            }
+            int rc = ip_kaydet(cfg, s[2].metin, ROL_ARA_ISLEYICI, giris_id, cikis_id, ts->satir_no);
+            if (rc != DURUM_TAMAM) {
+                token_listesi_serbest(&liste);
+                return rc;
+            }
+        } else if (ts->adet == 3 &&
+                   s[0].tur == SOZ_KIMLIK && s[1].tur == SOZ_OK &&
+                   s[2].tur == SOZ_KIMLIK) {
+            int sol_t = yapilandirma_tampon_bul(cfg, s[0].metin);
+            int sag_t = yapilandirma_tampon_bul(cfg, s[2].metin);
+            int rc = DURUM_HATA_SOZDIZIMI;
+
+            if (sol_t >= 0 && sag_t < 0) {
+                rc = ip_kaydet(cfg, s[2].metin, ROL_TUKETICI, sol_t, -1, ts->satir_no);
+            } else if (sag_t >= 0 && sol_t < 0) {
+                rc = ip_kaydet(cfg, s[0].metin, ROL_URETICI, -1, sag_t, ts->satir_no);
+            } else {
+                fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Geçersiz bağlantı '%s>%s' (tampon tanımı eksik/belirsiz).\n",
+                        ts->satir_no, s[0].metin, s[2].metin);
+            }
+            if (rc != DURUM_TAMAM) {
+                token_listesi_serbest(&liste);
+                return rc;
+            }
         }
     }
 
     /*
-     * 3. GEÇİŞ: İş parçacığı sürelerini (P1:2, C1:2) eşleştir ve tanınmayan
-     * satırları yakala.
+     * 3. GEÇİŞ: İş parçacığı sürelerini (KIMLIK ':' SAYI) eşleştir ve dilbilgisi
+     * dışı satırları yakala.
      */
-    for (int i = 0; i < satirlar.adet; i++) {
-        const char *ham = satirlar.satirlar[i];
-        int no = satirlar.satir_nolari[i];
+    for (int i = 0; i < liste.adet; i++) {
+        const token_satiri_t *ts = &liste.elemanlar[i];
+        const sozcuk_t *s = ts->sozcukler;
 
-        if (strchr(ham, '[') != NULL || strchr(ham, '>') != NULL) {
+        int tampon_kurali = (ts->adet == 4 && s[0].tur == SOZ_KIMLIK &&
+                             s[1].tur == SOZ_SOL_KOSE && s[2].tur == SOZ_SAYI &&
+                             s[3].tur == SOZ_SAG_KOSE);
+        int bag2_kurali   = (ts->adet == 3 && s[0].tur == SOZ_KIMLIK &&
+                             s[1].tur == SOZ_OK && s[2].tur == SOZ_KIMLIK);
+        int bag3_kurali   = (ts->adet == 5 && s[0].tur == SOZ_KIMLIK &&
+                             s[1].tur == SOZ_OK && s[2].tur == SOZ_KIMLIK &&
+                             s[3].tur == SOZ_OK && s[4].tur == SOZ_KIMLIK);
+
+        if (tampon_kurali || bag2_kurali || bag3_kurali) {
             continue;
         }
 
-        char kopya[MAKS_SATIR_UZUNLUK];
-        snprintf(kopya, sizeof(kopya), "%s", ham);
-        char *iki_nokta = strchr(kopya, ':');
-        if (iki_nokta == NULL) {
-            fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Tanınmayan yapılandırma ifadesi: %s\n",
-                    no, ham);
-            ham_satirlar_serbest(&satirlar);
-            return DURUM_HATA_SOZDIZIMI;
-        }
-
-        *iki_nokta = '\0';
-        char *anahtar = bosluk_kirp(kopya);
-        char *deger = bosluk_kirp(iki_nokta + 1);
-
-        if (strcmp(anahtar, "t") == 0 || strcmp(anahtar, "mod") == 0) {
+        if (ts->adet == 3 && s[0].tur == SOZ_KIMLIK && s[1].tur == SOZ_IKI_NOKTA) {
+            if (strcmp(s[0].metin, "t") == 0 || strcmp(s[0].metin, "mod") == 0) {
+                continue;
+            }
+            if (s[2].tur != SOZ_SAYI || s[2].sayi_degeri < 0) {
+                fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] '%s' için geçersiz süre (ms).\n",
+                        ts->satir_no, s[0].metin);
+                token_listesi_serbest(&liste);
+                return DURUM_HATA_SOZDIZIMI;
+            }
+            int idx = yapilandirma_ip_bul(cfg, s[0].metin);
+            if (idx < 0) {
+                fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Süresi verilen '%s' iş parçacığı tanımlı değil.\n",
+                        ts->satir_no, s[0].metin);
+                token_listesi_serbest(&liste);
+                return DURUM_HATA_SOZDIZIMI;
+            }
+            cfg->is_parcaciklari[idx].sure_ms = s[2].sayi_degeri;
+            cfg->is_parcaciklari[idx].sure_tanimli = 1;
             continue;
         }
 
-        int ip_idx = yapilandirma_ip_bul(cfg, anahtar);
-        if (ip_idx < 0) {
-            fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Süresi verilen '%s' için bağlantı tanımı bulunamadı.\n",
-                    no, anahtar);
-            ham_satirlar_serbest(&satirlar);
-            return DURUM_HATA_SOZDIZIMI;
-        }
-
-        int ms = 0;
-        if (tam_sayi_oku(deger, &ms) != 0 || ms < 0) {
-            fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] '%s' için geçersiz süre (ms): '%s'\n",
-                    no, anahtar, deger);
-            ham_satirlar_serbest(&satirlar);
-            return DURUM_HATA_SOZDIZIMI;
-        }
-
-        cfg->is_parcaciklari[ip_idx].sure_ms = ms;
-        cfg->is_parcaciklari[ip_idx].sure_tanimli = 1;
+        fprintf(stderr, "[Ayrıştırıcı Hata - Satır %d] Dilbilgisi kurallarına uymayan yapılandırma satırı.\n",
+                ts->satir_no);
+        token_listesi_serbest(&liste);
+        return DURUM_HATA_SOZDIZIMI;
     }
 
-    ham_satirlar_serbest(&satirlar);
+    token_listesi_serbest(&liste);
 
     /* Genel anlamsal doğrulamalar */
     if (cfg->tampon_sayisi == 0) {
@@ -383,7 +444,6 @@ int yapilandirma_yukle(const char *dosya_yolu, yapilandirma_t *cfg) {
                 MIN_IS_PARCACIGI, cfg->is_parcacigi_sayisi);
         return DURUM_HATA_SOZDIZIMI;
     }
-
     for (int i = 0; i < cfg->is_parcacigi_sayisi; i++) {
         if (!cfg->is_parcaciklari[i].sure_tanimli) {
             fprintf(stderr, "[Ayrıştırıcı Hata] '%s' iş parçacığının zamanlama süresi (ms) eksik.\n",

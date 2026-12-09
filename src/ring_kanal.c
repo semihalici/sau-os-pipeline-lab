@@ -14,6 +14,22 @@
 /* Koşul değişkeni zaman aşımı dilimi (ms): kapanış ve kurtarmaya hızlı tepki */
 #define KOSUL_DILIM_MS 20
 
+/* Monotonik çift imleçten anlık tampon doluluğunu hesaplar (daima tutarlı) */
+static inline int kanal_doluluk_ic(const ring_kanal_t *k) {
+    return (int)(k->yazma_imleci - k->okuma_imleci);
+}
+
+static inline void kanal_it_ic(ring_kanal_t *k, int deger) {
+    k->veri[k->yazma_imleci % (uint64_t)k->kapasite] = deger;
+    k->yazma_imleci++;
+}
+
+static inline int kanal_cek_ic(ring_kanal_t *k) {
+    int val = k->veri[k->okuma_imleci % (uint64_t)k->kapasite];
+    k->okuma_imleci++;
+    return val;
+}
+
 int kanal_olustur(ring_kanal_t *k, int id, const char *ad, int kapasite,
                   tampon_metrik_t *metrik) {
     if (k == NULL || ad == NULL || kapasite <= 0) {
@@ -181,17 +197,17 @@ void kanal_kilit_birak(ring_kanal_t *k, int tid, const char *ip_ad,
 int kanal_kilitli_cikar_dene(ring_kanal_t *k, int *deger_cikti, int *doluluk_cikti) {
     int basarili = 0;
     pthread_mutex_lock(&k->ic_kilit);
-    if (k->adet > 0) {
+    if (kanal_doluluk_ic(k) > 0) {
+        int cekilen = kanal_cek_ic(k);
         if (deger_cikti != NULL) {
-            *deger_cikti = k->veri[k->bas];
+            *deger_cikti = cekilen;
         }
-        k->bas = (k->bas + 1) % k->kapasite;
-        k->adet--;
+        int guncel = kanal_doluluk_ic(k);
         if (k->metrik != NULL) {
             k->metrik->toplam_cikarma++;
         }
         if (doluluk_cikti != NULL) {
-            *doluluk_cikti = k->adet;
+            *doluluk_cikti = guncel;
         }
         pthread_cond_signal(&k->dolu_degil_kosul);
         basarili = 1;
@@ -203,18 +219,17 @@ int kanal_kilitli_cikar_dene(ring_kanal_t *k, int *deger_cikti, int *doluluk_cik
 int kanal_kilitli_ekle_dene(ring_kanal_t *k, int deger, int *doluluk_cikti) {
     int basarili = 0;
     pthread_mutex_lock(&k->ic_kilit);
-    if (k->adet < k->kapasite) {
-        k->veri[k->son] = deger;
-        k->son = (k->son + 1) % k->kapasite;
-        k->adet++;
+    if (kanal_doluluk_ic(k) < k->kapasite) {
+        kanal_it_ic(k, deger);
+        int guncel = kanal_doluluk_ic(k);
         if (k->metrik != NULL) {
             k->metrik->toplam_ekleme++;
-            if (k->adet > k->metrik->zirve_doluluk) {
-                k->metrik->zirve_doluluk = k->adet;
+            if (guncel > k->metrik->zirve_doluluk) {
+                k->metrik->zirve_doluluk = guncel;
             }
         }
         if (doluluk_cikti != NULL) {
-            *doluluk_cikti = k->adet;
+            *doluluk_cikti = guncel;
         }
         pthread_cond_signal(&k->bos_degil_kosul);
         basarili = 1;
@@ -247,17 +262,15 @@ int kanal_ekle(ring_kanal_t *k, int deger, int tid, const char *ip_ad,
             return durum;
         }
 
-        if (k->adet < k->kapasite) {
-            /* Kritik bölge: dairesel kuyruğa güvenli ekleme */
-            k->veri[k->son] = deger;
-            k->son = (k->son + 1) % k->kapasite;
-            k->adet++;
-            yeni_doluluk = k->adet;
+        if (kanal_doluluk_ic(k) < k->kapasite) {
+            /* Kritik bölge: monotonik yazma imleci ile güvenli ekleme */
+            kanal_it_ic(k, deger);
+            yeni_doluluk = kanal_doluluk_ic(k);
 
             if (k->metrik != NULL) {
                 k->metrik->toplam_ekleme++;
-                if (k->adet > k->metrik->zirve_doluluk) {
-                    k->metrik->zirve_doluluk = k->adet;
+                if (yeni_doluluk > k->metrik->zirve_doluluk) {
+                    k->metrik->zirve_doluluk = yeni_doluluk;
                 }
             }
 
@@ -292,7 +305,7 @@ int kanal_ekle(ring_kanal_t *k, int deger, int tid, const char *ip_ad,
         rag_tampon_bekle(rag, tid, k->id, 1);
 
         uint64_t bek_bas = zaman_ns();
-        while (k->adet >= k->kapasite) {
+        while (kanal_doluluk_ic(k) >= k->kapasite) {
             if (durdur != NULL && *durdur) {
                 metrik_bekleme_kaydet(ip_metrik, zaman_ns() - bek_bas, 0);
                 rag_calisiyor(rag, tid);
@@ -332,12 +345,10 @@ int kanal_cikar(ring_kanal_t *k, int *deger_cikti, int tid, const char *ip_ad,
             return durum;
         }
 
-        if (k->adet > 0) {
-            /* Kritik bölge: dairesel kuyruktan öğeyi çek ve sil */
-            alinan = k->veri[k->bas];
-            k->bas = (k->bas + 1) % k->kapasite;
-            k->adet--;
-            yeni_doluluk = k->adet;
+        if (kanal_doluluk_ic(k) > 0) {
+            /* Kritik bölge: monotonik okuma imleci ile öğeyi çek ve sil */
+            alinan = kanal_cek_ic(k);
+            yeni_doluluk = kanal_doluluk_ic(k);
 
             if (k->metrik != NULL) {
                 k->metrik->toplam_cikarma++;
@@ -375,7 +386,7 @@ int kanal_cikar(ring_kanal_t *k, int *deger_cikti, int tid, const char *ip_ad,
         rag_tampon_bekle(rag, tid, k->id, 0);
 
         uint64_t bek_bas = zaman_ns();
-        while (k->adet <= 0) {
+        while (kanal_doluluk_ic(k) <= 0) {
             if (durdur != NULL && *durdur) {
                 metrik_bekleme_kaydet(ip_metrik, zaman_ns() - bek_bas, 0);
                 rag_calisiyor(rag, tid);
@@ -415,7 +426,7 @@ int kanal_anlik_doluluk(ring_kanal_t *k, int *kapasite_cikti) {
         return 0;
     }
     pthread_mutex_lock(&k->ic_kilit);
-    int adet = k->adet;
+    int adet = kanal_doluluk_ic(k);
     int kap = k->kapasite;
     pthread_mutex_unlock(&k->ic_kilit);
 
