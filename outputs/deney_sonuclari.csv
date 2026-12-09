@@ -1,0 +1,6 @@
+etiket,sure_sn,ip_sayisi,tampon_sayisi,toplam_uretim,toplam_tuketim,uretim_verim_sn,tuketim_verim_sn,ort_bekleme_ms,p50_bekleme_ms,p95_bekleme_ms,maks_bloke_ms,ort_ip_bloke_sn,bloke_orani_yuzde,kilit_bekleme_ort_ms,tampon_bekleme_ort_ms,cekisme_orani_yuzde,ort_tampon_doluluk_yuzde,cpu_yuzde,kilitlenme_toplam,kilitlenme_kilit,kilitlenme_tampon,kilitlenme_sikligi_sn,kurtarma_sayisi,bloke_uyari
+"Deney 1: Dusuk Yuk",60.080,4,1,9924,9921,165.181,165.131,0.4366,0.0430,1.8940,12.5130,0.0619,0.103,0.0285,0.6556,0.980,46.295,0.722,0,0,0,0.00000,0,0
+"Deney 2: Yuksek Yuk",60.040,20,1,50354,50340,838.676,838.443,0.1324,0.0350,0.5460,12.4490,0.0274,0.046,0.0388,0.6564,3.470,60.808,2.600,0,0,0,0.00000,0,0
+"Deney 3: Kilitlenme",60.071,9,2,827,817,13.767,13.601,43.1482,22.5300,110.0170,7151.9980,51.3271,85.444,33.2000,89.9422,92.986,98.622,1.479,2409,2409,0,40.10263,2409,24
+"Deney 4: Darbogaz",60.034,14,1,3607,3607,60.082,60.082,131.1728,79.2530,408.5860,1221.0800,39.4080,65.643,0.0280,146.3784,3.979,0.670,1.096,0,0,0,0.00000,0,61
+"Deney 5: Dongusel Bagimlilik",60.049,12,2,2735,2735,45.546,45.546,197.2704,108.8810,725.4640,2599.9930,46.9339,78.159,0.0269,204.0596,1.154,0.358,0.940,0,0,0,0.00000,0,78

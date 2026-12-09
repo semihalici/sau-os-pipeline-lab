@@ -1,0 +1,51 @@
+======================================================================
+  YAPILANDIRMA OZETI
+======================================================================
+  Calisma Suresi : 60 sn
+  Calisma Modu   : Normal Eszamanli
+  Tamponlar (1)  : A[6]
+  Is Parcacigi   : 4 toplam (2 Uretici, 2 Saf Tuketici, 0 Ara Isleyici)
+----------------------------------------------------------------------
+    P1       | Uretici      | -> A           | Aralik:   10 ms
+    P2       | Uretici      | -> A           | Aralik:   10 ms
+    C1       | Tuketici     | A      ->     | Islem :   10 ms
+    C2       | Tuketici     | A      ->     | Islem :   10 ms
+======================================================================
+[+  0.000 sn] [SISTEM     ] Simulasyon baslatildi (sure=60sn, mod=normal, kurtarma=acik, dosya=configs/deney1_dusuk_yuk.cfg)
+[+ 15.015 sn] [SISTEM     ] Ilerleme (15/60 sn) | Uretim=2481, Tuketim=2479, Kilitlenme=0
+[+ 30.054 sn] [SISTEM     ] Ilerleme (30/60 sn) | Uretim=4974, Tuketim=4970, Kilitlenme=0
+[+ 45.004 sn] [SISTEM     ] Ilerleme (45/60 sn) | Uretim=7439, Tuketim=7433, Kilitlenme=0
+[+ 60.080 sn] [SISTEM     ] Simulasyon tamamlandi. Toplam log satiri: 4
+
+======================================================================
+  PERFORMANS VE KILITLENME ANALIZ RAPORU — Deney 1: Dusuk Yuk
+======================================================================
+  Gercek Calisma Suresi       : 60.080 sn
+  Toplam Uretim / Tuketim     : 9924 / 9921 oge
+  Verim (Throughput)          : 165.18 uretim/sn | 165.13 tuketim/sn
+  Ortalama Bekleme Suresi     : 0.437 ms (Medyan p50: 0.043 ms, p95: 1.894 ms)
+    -> Kilit Bekleme Ort.     : 0.028 ms
+    -> Tampon Bekleme Ort.    : 0.656 ms
+  En Uzun Tekil Bloke Suresi  : 12.513 ms
+  Is Parcacigi Bloke Suresi   : Ort 0.062 sn/ip | Toplam 0.248 sn (%0.10)
+  Kilit Cekisme Orani         : %0.98
+  Ortalama Tampon Dolulugu    : %46.29
+  CPU Kullanimi (getrusage)   : %0.72 (User: 0.118 sn, Sys: 0.315 sn)
+  Kilitlenme (Deadlock)       : 0 toplam (Kilit: 0, Tampon: 0)
+  Kilitlenme Sikligi          : 0.0000 /sn (0.00 /dk) | Kurtarma: 0
+  Uzun Bloke/Darbogaz Uyarisi : 0
+
+  --- Tampon Bazli Istatistikler ---
+  Tampon Kap.   Ekleme    Cikarma   DoluBlk   BosBlk    Cekisme%   OrtDolu% 
+  A      6      9924      9921      143       226           0.98%    46.29%
+
+  --- Is Parcacigi Bazli Ozet ---
+  Kimlik  Rol          Uretim   Tuketim  Bloke(sn)   OrtBek(ms)  Kurban 
+  P1      Uretici      4962     0             0.040      0.302      0
+  P2      Uretici      4962     0             0.028      0.256      0
+  C1      Tuketici     0        4962          0.078      0.524      0
+  C2      Tuketici     0        4959          0.102      0.573      0
+======================================================================
+
+  [CSV] Metrikler kaydedildi -> outputs/deney_sonuclari.csv
+

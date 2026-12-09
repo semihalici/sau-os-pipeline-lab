@@ -1,0 +1,76 @@
+======================================================================
+  YAPILANDIRMA OZETI
+======================================================================
+  Calisma Suresi : 10 sn
+  Calisma Modu   : Yapay Kilitlenme (Zit Kilit Sirasi)
+  Tamponlar (2)  : A[5], B[5]
+  Is Parcacigi   : 9 toplam (4 Uretici, 1 Saf Tuketici, 4 Ara Isleyici)
+----------------------------------------------------------------------
+    P1       | Uretici      | -> A           | Aralik:   10 ms
+    P2       | Uretici      | -> A           | Aralik:   10 ms
+    P3       | Uretici      | -> B           | Aralik:   10 ms
+    P4       | Uretici      | -> B           | Aralik:   10 ms
+    C1       | Ara Isleyici | A    -> B     | Islem :   10 ms
+    C2       | Ara Isleyici | A    -> B     | Islem :   10 ms
+    C3       | Ara Isleyici | B    -> A     | Islem :   10 ms
+    C4       | Ara Isleyici | B    -> A     | Islem :   10 ms
+    C5       | Tuketici     | A      ->     | Islem :   10 ms
+======================================================================
+[+  0.000 sn] [SISTEM     ] Simulasyon baslatildi (sure=10sn, mod=kilitlenme, kurtarma=kapali, dosya=configs/deney3_kilitlenme.cfg)
+[+  0.030 sn] [KILITLENME ] Kilit Dongusel Bekleme (WFG): C1(15.0ms) --[Kilit:B]--> C3(15.0ms) --[Kilit:A]--> C1
+[+  0.502 sn] [BLOKE_UYARI] Is parcacigi C2 501.4 ms'dir bloke (Kilit Cekismesi -> A, cekisme=5)
+[+  0.525 sn] [BLOKE_UYARI] Is parcacigi P1 510.2 ms'dir bloke (Kilit Cekismesi -> A, cekisme=5)
+[+  0.547 sn] [BLOKE_UYARI] Is parcacigi P2 531.8 ms'dir bloke (Kilit Cekismesi -> A, cekisme=5)
+[+  0.567 sn] [BLOKE_UYARI] Is parcacigi P3 552.0 ms'dir bloke (Kilit Cekismesi -> B, cekisme=4)
+[+  0.597 sn] [BLOKE_UYARI] Is parcacigi P4 582.0 ms'dir bloke (Kilit Cekismesi -> B, cekisme=4)
+[+  0.618 sn] [BLOKE_UYARI] Is parcacigi C1 602.8 ms'dir bloke (Kilit Cekismesi -> B, cekisme=4)
+[+  0.641 sn] [BLOKE_UYARI] Is parcacigi C3 625.5 ms'dir bloke (Kilit Cekismesi -> A, cekisme=5)
+[+  0.666 sn] [BLOKE_UYARI] Is parcacigi C4 665.6 ms'dir bloke (Kilit Cekismesi -> B, cekisme=4)
+[+  0.695 sn] [BLOKE_UYARI] Is parcacigi C5 694.4 ms'dir bloke (Kilit Cekismesi -> A, cekisme=5)
+[+  5.528 sn] [BLOKE_UYARI] Is parcacigi P1 5512.5 ms'dir bloke (Kilit Cekismesi -> A, cekisme=5)
+[+  5.550 sn] [BLOKE_UYARI] Is parcacigi P2 5535.2 ms'dir bloke (Kilit Cekismesi -> A, cekisme=5)
+[+  5.571 sn] [BLOKE_UYARI] Is parcacigi P3 5556.0 ms'dir bloke (Kilit Cekismesi -> B, cekisme=4)
+[+  5.594 sn] [BLOKE_UYARI] Is parcacigi C2 5593.6 ms'dir bloke (Kilit Cekismesi -> A, cekisme=5)
+[+  5.622 sn] [BLOKE_UYARI] Is parcacigi P4 5607.0 ms'dir bloke (Kilit Cekismesi -> B, cekisme=4)
+[+  5.645 sn] [BLOKE_UYARI] Is parcacigi C1 5629.5 ms'dir bloke (Kilit Cekismesi -> B, cekisme=4)
+[+  5.669 sn] [BLOKE_UYARI] Is parcacigi C3 5654.0 ms'dir bloke (Kilit Cekismesi -> A, cekisme=5)
+[+  5.699 sn] [BLOKE_UYARI] Is parcacigi C4 5699.0 ms'dir bloke (Kilit Cekismesi -> B, cekisme=4)
+[+  5.720 sn] [BLOKE_UYARI] Is parcacigi C5 5719.9 ms'dir bloke (Kilit Cekismesi -> A, cekisme=5)
+[+ 10.060 sn] [SISTEM     ] Simulasyon tamamlandi. Toplam log satiri: 20
+
+======================================================================
+  PERFORMANS VE KILITLENME ANALIZ RAPORU — Deney 3b: Kurtarmasiz Kilitlenme (10 sn)
+======================================================================
+  Gercek Calisma Suresi       : 10.060 sn
+  Toplam Uretim / Tuketim     : 3 / 0 oge
+  Verim (Throughput)          : 0.30 uretim/sn | 0.00 tuketim/sn
+  Ortalama Bekleme Suresi     : 9040.017 ms (Medyan p50: 10039.469 ms, p95: 10054.468 ms)
+    -> Kilit Bekleme Ort.     : 10044.463 ms
+    -> Tampon Bekleme Ort.    : 0.000 ms
+  En Uzun Tekil Bloke Suresi  : 10054.494 ms
+  Is Parcacigi Bloke Suresi   : Ort 10.044 sn/ip | Toplam 90.400 sn (%99.85)
+  Kilit Cekisme Orani         : %81.82
+  Ortalama Tampon Dolulugu    : %0.00
+  CPU Kullanimi (getrusage)   : %0.79 (User: 0.023 sn, Sys: 0.056 sn)
+  Kilitlenme (Deadlock)       : 1 toplam (Kilit: 1, Tampon: 0)
+  Kilitlenme Sikligi          : 0.0994 /sn (5.96 /dk) | Kurtarma: 0
+  Uzun Bloke/Darbogaz Uyarisi : 18
+
+  --- Tampon Bazli Istatistikler ---
+  Tampon Kap.   Ekleme    Cikarma   DoluBlk   BosBlk    Cekisme%   OrtDolu% 
+  A      5      1         0         0         1            83.33%     0.00%
+  B      5      2         0         0         0            80.00%     0.00%
+
+  --- Is Parcacigi Bazli Ozet ---
+  Kimlik  Rol          Uretim   Tuketim  Bloke(sn)   OrtBek(ms)  Kurban 
+  P1      Uretici      0        0            10.039  10039.469      0
+  P2      Uretici      1        0            10.040  10039.523      0
+  P3      Uretici      1        0            10.039  10039.472      0
+  P4      Uretici      1        0            10.039  10039.451      0
+  C1      AraIsleyici  0        0            10.039  10039.448      0
+  C2      AraIsleyici  0        0            10.054  10054.414      0
+  C3      AraIsleyici  0        0            10.039  10039.431      0
+  C4      AraIsleyici  0        0            10.054  10054.494      0
+  C5      Tuketici     0        0            10.054   5027.234      0
+======================================================================
+

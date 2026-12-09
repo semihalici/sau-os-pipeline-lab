@@ -1,0 +1,83 @@
+======================================================================
+  YAPILANDIRMA OZETI
+======================================================================
+  Calisma Suresi : 60 sn
+  Calisma Modu   : Normal Eszamanli
+  Tamponlar (1)  : A[20]
+  Is Parcacigi   : 20 toplam (10 Uretici, 10 Saf Tuketici, 0 Ara Isleyici)
+----------------------------------------------------------------------
+    P1       | Uretici      | -> A           | Aralik:   10 ms
+    P2       | Uretici      | -> A           | Aralik:   10 ms
+    P3       | Uretici      | -> A           | Aralik:   10 ms
+    P4       | Uretici      | -> A           | Aralik:   10 ms
+    P5       | Uretici      | -> A           | Aralik:   10 ms
+    P6       | Uretici      | -> A           | Aralik:   10 ms
+    P7       | Uretici      | -> A           | Aralik:   10 ms
+    P8       | Uretici      | -> A           | Aralik:   10 ms
+    P9       | Uretici      | -> A           | Aralik:   10 ms
+    P10      | Uretici      | -> A           | Aralik:   10 ms
+    C1       | Tuketici     | A      ->     | Islem :   10 ms
+    C2       | Tuketici     | A      ->     | Islem :   10 ms
+    C3       | Tuketici     | A      ->     | Islem :   10 ms
+    C4       | Tuketici     | A      ->     | Islem :   10 ms
+    C5       | Tuketici     | A      ->     | Islem :   10 ms
+    C6       | Tuketici     | A      ->     | Islem :   10 ms
+    C7       | Tuketici     | A      ->     | Islem :   10 ms
+    C8       | Tuketici     | A      ->     | Islem :   10 ms
+    C9       | Tuketici     | A      ->     | Islem :   10 ms
+    C10      | Tuketici     | A      ->     | Islem :   10 ms
+======================================================================
+[+  0.000 sn] [SISTEM     ] Simulasyon baslatildi (sure=60sn, mod=normal, kurtarma=acik, dosya=configs/deney2_yuksek_yuk.cfg)
+[+ 15.031 sn] [SISTEM     ] Ilerleme (15/60 sn) | Uretim=12608, Tuketim=12602, Kilitlenme=0
+[+ 30.032 sn] [SISTEM     ] Ilerleme (30/60 sn) | Uretim=25199, Tuketim=25182, Kilitlenme=0
+[+ 45.044 sn] [SISTEM     ] Ilerleme (45/60 sn) | Uretim=37782, Tuketim=37765, Kilitlenme=0
+[+ 60.040 sn] [SISTEM     ] Simulasyon tamamlandi. Toplam log satiri: 4
+
+======================================================================
+  PERFORMANS VE KILITLENME ANALIZ RAPORU — Deney 2: Yuksek Yuk
+======================================================================
+  Gercek Calisma Suresi       : 60.040 sn
+  Toplam Uretim / Tuketim     : 50354 / 50340 oge
+  Verim (Throughput)          : 838.68 uretim/sn | 838.44 tuketim/sn
+  Ortalama Bekleme Suresi     : 0.132 ms (Medyan p50: 0.035 ms, p95: 0.546 ms)
+    -> Kilit Bekleme Ort.     : 0.039 ms
+    -> Tampon Bekleme Ort.    : 0.656 ms
+  En Uzun Tekil Bloke Suresi  : 12.449 ms
+  Is Parcacigi Bloke Suresi   : Ort 0.027 sn/ip | Toplam 0.549 sn (%0.05)
+  Kilit Cekisme Orani         : %3.47
+  Ortalama Tampon Dolulugu    : %60.81
+  CPU Kullanimi (getrusage)   : %2.60 (User: 0.342 sn, Sys: 1.219 sn)
+  Kilitlenme (Deadlock)       : 0 toplam (Kilit: 0, Tampon: 0)
+  Kilitlenme Sikligi          : 0.0000 /sn (0.00 /dk) | Kurtarma: 0
+  Uzun Bloke/Darbogaz Uyarisi : 0
+
+  --- Tampon Bazli Istatistikler ---
+  Tampon Kap.   Ekleme    Cikarma   DoluBlk   BosBlk    Cekisme%   OrtDolu% 
+  A      20     50354     50340     375       253           3.47%    60.81%
+
+  --- Is Parcacigi Bazli Ozet ---
+  Kimlik  Rol          Uretim   Tuketim  Bloke(sn)   OrtBek(ms)  Kurban 
+  P1      Uretici      5032     0             0.022      0.106      0
+  P2      Uretici      5038     0             0.022      0.095      0
+  P3      Uretici      5039     0             0.025      0.106      0
+  P4      Uretici      5036     0             0.025      0.106      0
+  P5      Uretici      5044     0             0.017      0.085      0
+  P6      Uretici      5035     0             0.021      0.091      0
+  P7      Uretici      5025     0             0.024      0.103      0
+  P8      Uretici      5028     0             0.023      0.113      0
+  P9      Uretici      5037     0             0.019      0.089      0
+  P10     Uretici      5040     0             0.021      0.111      0
+  C1      Tuketici     0        5035          0.042      0.204      0
+  C2      Tuketici     0        5043          0.033      0.140      0
+  C3      Tuketici     0        5027          0.036      0.172      0
+  C4      Tuketici     0        5037          0.027      0.144      0
+  C5      Tuketici     0        5030          0.031      0.183      0
+  C6      Tuketici     0        5032          0.033      0.167      0
+  C7      Tuketici     0        5041          0.039      0.196      0
+  C8      Tuketici     0        5038          0.025      0.134      0
+  C9      Tuketici     0        5026          0.036      0.184      0
+  C10     Tuketici     0        5031          0.029      0.153      0
+======================================================================
+
+  [CSV] Metrikler kaydedildi -> outputs/deney_sonuclari.csv
+

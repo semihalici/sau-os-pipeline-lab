@@ -1,0 +1,104 @@
+======================================================================
+  YAPILANDIRMA OZETI
+======================================================================
+  Calisma Suresi : 2 sn
+  Calisma Modu   : Normal Eszamanli
+  Tamponlar (2)  : A[22], B[12]
+  Is Parcacigi   : 6 toplam (3 Uretici, 2 Saf Tuketici, 1 Ara Isleyici)
+----------------------------------------------------------------------
+    P1       | Uretici      | -> A           | Aralik:    2 ms
+    P2       | Uretici      | -> A           | Aralik:    3 ms
+    P3       | Uretici      | -> B           | Aralik:    2 ms
+    C1       | Tuketici     | A      ->     | Islem :    2 ms
+    C2       | Tuketici     | B      ->     | Islem :    3 ms
+    C3       | Ara Isleyici | B    -> A     | Islem :    2 ms
+======================================================================
+[+  0.000 sn] [SISTEM     ] Simulasyon baslatildi (sure=2sn, mod=normal, kurtarma=acik, dosya=configs/ornek.cfg)
+[+  0.002 sn] [KILIT_AL   ] Is parcacigi P3, Kilit:B kilidini aldi
+[+  0.002 sn] [URETIM     ] Is parcacigi P3 -> B tamponuna oge=300001 ekledi (doluluk: 1/12)
+[+  0.002 sn] [KILIT_BIRAK] Is parcacigi P3, Kilit:B kilidini birakti
+[+  0.002 sn] [KILIT_AL   ] Is parcacigi C2, Kilit:B kilidini aldi
+[+  0.002 sn] [TUKETIM    ] Is parcacigi C2 <- B tamponundan oge=300001 tuketti (doluluk: 0/12)
+[+  0.002 sn] [KILIT_BIRAK] Is parcacigi C2, Kilit:B kilidini birakti
+[+  0.003 sn] [KILIT_AL   ] Is parcacigi P1, Kilit:A kilidini aldi
+[+  0.003 sn] [URETIM     ] Is parcacigi P1 -> A tamponuna oge=100001 ekledi (doluluk: 1/22)
+[+  0.003 sn] [KILIT_BIRAK] Is parcacigi P1, Kilit:A kilidini birakti
+[+  0.003 sn] [KILIT_AL   ] Is parcacigi C1, Kilit:A kilidini aldi
+[+  0.003 sn] [TUKETIM    ] Is parcacigi C1 <- A tamponundan oge=100001 tuketti (doluluk: 0/22)
+[+  0.003 sn] [KILIT_BIRAK] Is parcacigi C1, Kilit:A kilidini birakti
+[+  0.004 sn] [KILIT_AL   ] Is parcacigi P2, Kilit:A kilidini aldi
+[+  0.004 sn] [URETIM     ] Is parcacigi P2 -> A tamponuna oge=200001 ekledi (doluluk: 1/22)
+[+  0.004 sn] [KILIT_BIRAK] Is parcacigi P2, Kilit:A kilidini birakti
+[+  0.004 sn] [KILIT_AL   ] Is parcacigi P3, Kilit:B kilidini aldi
+[+  0.004 sn] [URETIM     ] Is parcacigi P3 -> B tamponuna oge=300002 ekledi (doluluk: 1/12)
+[+  0.004 sn] [KILIT_BIRAK] Is parcacigi P3, Kilit:B kilidini birakti
+[+  0.004 sn] [KILIT_AL   ] Is parcacigi C3, Kilit:B kilidini aldi
+[+  0.004 sn] [TUKETIM    ] Is parcacigi C3 <- B tamponundan oge=300002 tuketti (doluluk: 0/12)
+[+  0.004 sn] [KILIT_BIRAK] Is parcacigi C3, Kilit:B kilidini birakti
+[+  0.005 sn] [KILIT_AL   ] Is parcacigi P1, Kilit:A kilidini aldi
+[+  0.005 sn] [URETIM     ] Is parcacigi P1 -> A tamponuna oge=100002 ekledi (doluluk: 2/22)
+[+  0.005 sn] [KILIT_BIRAK] Is parcacigi P1, Kilit:A kilidini birakti
+[+  0.005 sn] [KILIT_AL   ] Is parcacigi C1, Kilit:A kilidini aldi
+[+  0.005 sn] [TUKETIM    ] Is parcacigi C1 <- A tamponundan oge=200001 tuketti (doluluk: 1/22)
+[+  0.005 sn] [KILIT_BIRAK] Is parcacigi C1, Kilit:A kilidini birakti
+[+  0.007 sn] [KILIT_AL   ] Is parcacigi P3, Kilit:B kilidini aldi
+[+  0.007 sn] [URETIM     ] Is parcacigi P3 -> B tamponuna oge=300003 ekledi (doluluk: 1/12)
+[+  0.007 sn] [KILIT_BIRAK] Is parcacigi P3, Kilit:B kilidini birakti
+[+  0.007 sn] [KILIT_AL   ] Is parcacigi C3, Kilit:A kilidini aldi
+[+  0.007 sn] [URETIM     ] Is parcacigi C3 -> A tamponuna oge=300003 ekledi (doluluk: 2/22)
+[+  0.007 sn] [KILIT_BIRAK] Is parcacigi C3, Kilit:A kilidini birakti
+[+  0.007 sn] [KILIT_AL   ] Is parcacigi C2, Kilit:B kilidini aldi
+[+  0.007 sn] [TUKETIM    ] Is parcacigi C2 <- B tamponundan oge=300003 tuketti (doluluk: 0/12)
+[+  0.007 sn] [KILIT_BIRAK] Is parcacigi C2, Kilit:B kilidini birakti
+[+  0.008 sn] [KILIT_AL   ] Is parcacigi P1, Kilit:A kilidini aldi
+[+  0.008 sn] [URETIM     ] Is parcacigi P1 -> A tamponuna oge=100003 ekledi (doluluk: 3/22)
+[+  0.008 sn] [KILIT_BIRAK] Is parcacigi P1, Kilit:A kilidini birakti
+[+  0.008 sn] [KILIT_AL   ] Is parcacigi P2, Kilit:A kilidini aldi
+[+  0.008 sn] [URETIM     ] Is parcacigi P2 -> A tamponuna oge=200002 ekledi (doluluk: 4/22)
+[+  0.008 sn] [KILIT_BIRAK] Is parcacigi P2, Kilit:A kilidini birakti
+[+  0.008 sn] [KILIT_AL   ] Is parcacigi C1, Kilit:A kilidini aldi
+[+  0.008 sn] [TUKETIM    ] Is parcacigi C1 <- A tamponundan oge=100002 tuketti (doluluk: 3/22)
+[+  0.008 sn] [KILIT_BIRAK] Is parcacigi C1, Kilit:A kilidini birakti
+[+  0.009 sn] [KILIT_AL   ] Is parcacigi P3, Kilit:B kilidini aldi
+[+  0.009 sn] [URETIM     ] Is parcacigi P3 -> B tamponuna oge=300004 ekledi (doluluk: 1/12)
+[+  0.009 sn] [KILIT_BIRAK] Is parcacigi P3, Kilit:B kilidini birakti
+[+  0.009 sn] [KILIT_AL   ] Is parcacigi C3, Kilit:B kilidini aldi
+... [orta bolum kisaltildi — toplam 9924 olay satiri uretildi] ...
+[+  2.046 sn] [KILIT_AL   ] Is parcacigi P3, Kilit:B kilidini aldi
+[+  2.046 sn] [URETIM     ] Is parcacigi P3 -> B tamponuna oge=300819 ekledi (doluluk: 1/12)
+[+  2.046 sn] [KILIT_BIRAK] Is parcacigi P3, Kilit:B kilidini birakti
+[+  2.064 sn] [SISTEM     ] Simulasyon tamamlandi. Toplam log satiri: 9874
+
+======================================================================
+  PERFORMANS VE KILITLENME ANALIZ RAPORU — PDF Ornek Yapilandirma (2 sn)
+======================================================================
+  Gercek Calisma Suresi       : 2.064 sn
+  Toplam Uretim / Tuketim     : 1657 / 1634 oge
+  Verim (Throughput)          : 802.81 uretim/sn | 791.66 tuketim/sn
+  Ortalama Bekleme Suresi     : 2.664 ms (Medyan p50: 2.981 ms, p95: 5.331 ms)
+    -> Kilit Bekleme Ort.     : 0.031 ms
+    -> Tampon Bekleme Ort.    : 4.234 ms
+  En Uzun Tekil Bloke Suresi  : 14.621 ms
+  Is Parcacigi Bloke Suresi   : Ort 0.637 sn/ip | Toplam 3.823 sn (%30.87)
+  Kilit Cekisme Orani         : %12.79
+  Ortalama Tampon Dolulugu    : %52.05
+  CPU Kullanimi (getrusage)   : %3.90 (User: 0.024 sn, Sys: 0.056 sn)
+  Kilitlenme (Deadlock)       : 0 toplam (Kilit: 0, Tampon: 0)
+  Kilitlenme Sikligi          : 0.0000 /sn (0.00 /dk) | Kurtarma: 0
+  Uzun Bloke/Darbogaz Uyarisi : 0
+
+  --- Tampon Bazli Istatistikler ---
+  Tampon Kap.   Ekleme    Cikarma   DoluBlk   BosBlk    Cekisme%   OrtDolu% 
+  A      22     838       816       735       1            18.28%    96.88%
+  B      12     819       818       0         163           5.50%     7.21%
+
+  --- Is Parcacigi Bazli Ozet ---
+  Kimlik  Rol          Uretim   Tuketim  Bloke(sn)   OrtBek(ms)  Kurban 
+  P1      Uretici      310      0             1.272      3.030      0
+  P2      Uretici      244      0             1.138      3.271      0
+  P3      Uretici      819      0             0.000      0.021      0
+  C1      Tuketici     0        816           0.003      0.332      0
+  C2      Tuketici     0        533           0.075      0.485      0
+  C3      AraIsleyici  284      285           1.335      2.763      0
+======================================================================
+

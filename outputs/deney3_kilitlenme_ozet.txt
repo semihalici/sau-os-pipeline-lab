@@ -1,0 +1,96 @@
+======================================================================
+  YAPILANDIRMA OZETI
+======================================================================
+  Calisma Suresi : 60 sn
+  Calisma Modu   : Yapay Kilitlenme (Zit Kilit Sirasi)
+  Tamponlar (2)  : A[5], B[5]
+  Is Parcacigi   : 9 toplam (4 Uretici, 1 Saf Tuketici, 4 Ara Isleyici)
+----------------------------------------------------------------------
+    P1       | Uretici      | -> A           | Aralik:   10 ms
+    P2       | Uretici      | -> A           | Aralik:   10 ms
+    P3       | Uretici      | -> B           | Aralik:   10 ms
+    P4       | Uretici      | -> B           | Aralik:   10 ms
+    C1       | Ara Isleyici | A    -> B     | Islem :   10 ms
+    C2       | Ara Isleyici | A    -> B     | Islem :   10 ms
+    C3       | Ara Isleyici | B    -> A     | Islem :   10 ms
+    C4       | Ara Isleyici | B    -> A     | Islem :   10 ms
+    C5       | Tuketici     | A      ->     | Islem :   10 ms
+======================================================================
+[+  0.000 sn] [SISTEM     ] Simulasyon baslatildi (sure=60sn, mod=kilitlenme, kurtarma=acik, dosya=configs/deney3_kilitlenme.cfg)
+[+  0.024 sn] [KILITLENME ] Kilit Dongusel Bekleme (WFG): C1(11.5ms) --[Kilit:B]--> C3(11.5ms) --[Kilit:A]--> C1
+[+  0.024 sn] [KURTARMA   ] Kurban secildi: C1 (Kilit:B isteginden geri cekiliyor)
+[+  0.025 sn] [KURTARMA   ] Is parcacigi C1, Kilit:A kilidini birakarak kilitlenmeden geri cekildi
+[+  0.046 sn] [KILITLENME ] Kilit Dongusel Bekleme (WFG): C2(8.9ms) --[Kilit:B]--> C4(8.9ms) --[Kilit:A]--> C2
+[+  0.046 sn] [KURTARMA   ] Kurban secildi: C4 (Kilit:A isteginden geri cekiliyor)
+[+  0.046 sn] [KURTARMA   ] Is parcacigi C4, Kilit:B kilidini birakarak kilitlenmeden geri cekildi
+[+  0.071 sn] [KILITLENME ] Kilit Dongusel Bekleme (WFG): C2(34.0ms) --[Kilit:B]--> C3(12.5ms) --[Kilit:A]--> C2
+[+  0.071 sn] [KURTARMA   ] Kurban secildi: C2 (Kilit:B isteginden geri cekiliyor)
+[+  0.071 sn] [KURTARMA   ] Is parcacigi C2, Kilit:A kilidini birakarak kilitlenmeden geri cekildi
+[+  0.096 sn] [KILITLENME ] Kilit Dongusel Bekleme (WFG): C1(12.5ms) --[Kilit:B]--> C3(12.6ms) --[Kilit:A]--> C1
+[+  0.096 sn] [KURTARMA   ] Kurban secildi: C3 (Kilit:A isteginden geri cekiliyor)
+[+  0.096 sn] [KURTARMA   ] Is parcacigi C3, Kilit:B kilidini birakarak kilitlenmeden geri cekildi
+[+  0.121 sn] [KILITLENME ] Kilit Dongusel Bekleme (WFG): C1(13.3ms) --[Kilit:B]--> C4(13.2ms) --[Kilit:A]--> C1
+[+  0.121 sn] [KURTARMA   ] Kurban secildi: C1 (Kilit:B isteginden geri cekiliyor)
+[+  0.121 sn] [KURTARMA   ] Is parcacigi C1, Kilit:A kilidini birakarak kilitlenmeden geri cekildi
+[+  0.146 sn] [KILITLENME ] Kilit Dongusel Bekleme (WFG): C2(12.3ms) --[Kilit:B]--> C4(12.3ms) --[Kilit:A]--> C2
+[+  0.146 sn] [KURTARMA   ] Kurban secildi: C4 (Kilit:A isteginden geri cekiliyor)
+[+  0.146 sn] [KURTARMA   ] Is parcacigi C4, Kilit:B kilidini birakarak kilitlenmeden geri cekildi
+[+  0.168 sn] [KILITLENME ] Kilit Dongusel Bekleme (WFG): C2(8.7ms) --[Kilit:B]--> C3(8.7ms) --[Kilit:A]--> C2
+[+  0.168 sn] [KURTARMA   ] Kurban secildi: C2 (Kilit:B isteginden geri cekiliyor)
+[+  0.168 sn] [KURTARMA   ] Is parcacigi C2, Kilit:A kilidini birakarak kilitlenmeden geri cekildi
+[+  0.191 sn] [KILITLENME ] Kilit Dongusel Bekleme (WFG): C1(12.9ms) --[Kilit:B]--> C3(32.4ms) --[Kilit:A]--> C1
+[+  0.191 sn] [KURTARMA   ] Kurban secildi: C3 (Kilit:A isteginden geri cekiliyor)
+[+  0.191 sn] [KURTARMA   ] Is parcacigi C3, Kilit:B kilidini birakarak kilitlenmeden geri cekildi
+[+  0.213 sn] [KILITLENME ] Kilit Dongusel Bekleme (WFG): C1(34.4ms) --[Kilit:B]--> C4(10.1ms) --[Kilit:A]--> C1
+[+  0.213 sn] [KURTARMA   ] Kurban secildi: C1 (Kilit:B isteginden geri cekiliyor)
+[+  0.213 sn] [KURTARMA   ] Is parcacigi C1, Kilit:A kilidini birakarak kilitlenmeden geri cekildi
+[+  0.238 sn] [KILITLENME ] Kilit Dongusel Bekleme (WFG): C2(12.5ms) --[Kilit:B]--> C4(35.3ms) --[Kilit:A]--> C2
+[+  0.238 sn] [KURTARMA   ] Kurban secildi: C4 (Kilit:A isteginden geri cekiliyor)
+[+  0.238 sn] [KURTARMA   ] Is parcacigi C4, Kilit:B kilidini birakarak kilitlenmeden geri cekildi
+[+  0.263 sn] [KILITLENME ] Kilit Dongusel Bekleme (WFG): C1(12.5ms) --[Kilit:B]--> C3(12.5ms) --[Kilit:A]--> C1
+... [orta bolum kisaltildi — toplam 7313 satir] ...
+[+ 60.011 sn] [KURTARMA   ] Kurban secildi: C3 (Kilit:A isteginden geri cekiliyor)
+[+ 60.011 sn] [KURTARMA   ] Is parcacigi C3, Kilit:B kilidini birakarak kilitlenmeden geri cekildi
+[+ 60.041 sn] [KILITLENME ] Kilit Dongusel Bekleme (WFG): C2(17.3ms) --[Kilit:B]--> C4(18.4ms) --[Kilit:A]--> C2
+[+ 60.041 sn] [KURTARMA   ] Kurban secildi: C2 (Kilit:B isteginden geri cekiliyor)
+[+ 60.041 sn] [KURTARMA   ] Is parcacigi C2, Kilit:A kilidini birakarak kilitlenmeden geri cekildi
+[+ 60.071 sn] [SISTEM     ] Simulasyon tamamlandi. Toplam log satiri: 7255
+
+======================================================================
+  PERFORMANS VE KILITLENME ANALIZ RAPORU — Deney 3: Kilitlenme
+======================================================================
+  Gercek Calisma Suresi       : 60.071 sn
+  Toplam Uretim / Tuketim     : 827 / 817 oge
+  Verim (Throughput)          : 13.77 uretim/sn | 13.60 tuketim/sn
+  Ortalama Bekleme Suresi     : 43.148 ms (Medyan p50: 22.530 ms, p95: 110.017 ms)
+    -> Kilit Bekleme Ort.     : 33.200 ms
+    -> Tampon Bekleme Ort.    : 89.942 ms
+  En Uzun Tekil Bloke Suresi  : 7151.998 ms
+  Is Parcacigi Bloke Suresi   : Ort 51.327 sn/ip | Toplam 461.944 sn (%85.44)
+  Kilit Cekisme Orani         : %92.99
+  Ortalama Tampon Dolulugu    : %98.62
+  CPU Kullanimi (getrusage)   : %1.48 (User: 0.223 sn, Sys: 0.666 sn)
+  Kilitlenme (Deadlock)       : 2409 toplam (Kilit: 2409, Tampon: 0)
+  Kilitlenme Sikligi          : 40.1026 /sn (2406.16 /dk) | Kurtarma: 2409
+  Uzun Bloke/Darbogaz Uyarisi : 24
+
+  --- Tampon Bazli Istatistikler ---
+  Tampon Kap.   Ekleme    Cikarma   DoluBlk   BosBlk    Cekisme%   OrtDolu% 
+  A      5      762       757       630       0            89.43%    98.27%
+  B      5      65        60        96        0            98.36%    98.97%
+
+  --- Is Parcacigi Bazli Ozet ---
+  Kimlik  Rol          Uretim   Tuketim  Bloke(sn)   OrtBek(ms)  Kurban 
+  P1      Uretici      366      0            55.423     76.446      0
+  P2      Uretici      336      0            55.823     84.325      0
+  P3      Uretici      24       0            59.727    497.725      0
+  P4      Uretici      14       0            59.864    549.214      0
+  C1      AraIsleyici  16       16           45.102     21.736    614
+  C2      AraIsleyici  11       11           45.154     21.615    596
+  C3      AraIsleyici  29       29           44.843     21.653    625
+  C4      AraIsleyici  31       31           45.133     21.239    574
+  C5      Tuketici     0        730          50.874     69.690      0
+======================================================================
+
+  [CSV] Metrikler kaydedildi -> outputs/deney_sonuclari.csv
+

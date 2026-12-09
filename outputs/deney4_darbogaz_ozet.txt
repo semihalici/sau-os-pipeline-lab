@@ -1,0 +1,132 @@
+======================================================================
+  YAPILANDIRMA OZETI
+======================================================================
+  Calisma Suresi : 60 sn
+  Calisma Modu   : Normal Eszamanli
+  Tamponlar (1)  : A[5]
+  Is Parcacigi   : 14 toplam (4 Uretici, 10 Saf Tuketici, 0 Ara Isleyici)
+----------------------------------------------------------------------
+    P1       | Uretici      | -> A           | Aralik:   50 ms
+    P2       | Uretici      | -> A           | Aralik:   50 ms
+    P3       | Uretici      | -> A           | Aralik:   50 ms
+    P4       | Uretici      | -> A           | Aralik:   50 ms
+    C1       | Tuketici     | A      ->     | Islem :   10 ms
+    C2       | Tuketici     | A      ->     | Islem :   10 ms
+    C3       | Tuketici     | A      ->     | Islem :   10 ms
+    C4       | Tuketici     | A      ->     | Islem :   10 ms
+    C5       | Tuketici     | A      ->     | Islem :   10 ms
+    C6       | Tuketici     | A      ->     | Islem :   10 ms
+    C7       | Tuketici     | A      ->     | Islem :   10 ms
+    C8       | Tuketici     | A      ->     | Islem :   10 ms
+    C9       | Tuketici     | A      ->     | Islem :   10 ms
+    C10      | Tuketici     | A      ->     | Islem :   10 ms
+======================================================================
+[+  0.000 sn] [SISTEM     ] Simulasyon baslatildi (sure=60sn, mod=normal, kurtarma=acik, dosya=configs/deney4_darbogaz.cfg)
+[+  1.728 sn] [BLOKE_UYARI] Is parcacigi C4 501.2 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=19)
+[+  3.059 sn] [BLOKE_UYARI] Is parcacigi C3 521.6 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=40)
+[+  4.052 sn] [BLOKE_UYARI] Is parcacigi C10 522.9 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=54)
+[+  5.208 sn] [BLOKE_UYARI] Is parcacigi C5 500.3 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=65)
+[+  5.679 sn] [BLOKE_UYARI] Is parcacigi C1 512.7 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=67)
+[+  6.941 sn] [BLOKE_UYARI] Is parcacigi C7 502.8 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=77)
+[+  8.285 sn] [BLOKE_UYARI] Is parcacigi C2 506.8 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=87)
+[+  9.256 sn] [BLOKE_UYARI] Is parcacigi C6 518.3 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=91)
+[+ 12.358 sn] [BLOKE_UYARI] Is parcacigi C5 507.9 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=118)
+[+ 13.482 sn] [BLOKE_UYARI] Is parcacigi C2 500.0 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=124)
+[+ 13.950 sn] [BLOKE_UYARI] Is parcacigi C4 512.6 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=130)
+[+ 14.891 sn] [BLOKE_UYARI] Is parcacigi C8 506.5 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=140)
+[+ 15.010 sn] [SISTEM     ] Ilerleme (15/60 sn) | Uretim=908, Tuketim=908, Kilitlenme=0
+[+ 17.147 sn] [BLOKE_UYARI] Is parcacigi C6 518.4 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=154)
+[+ 17.952 sn] [BLOKE_UYARI] Is parcacigi C7 519.7 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=159)
+[+ 19.970 sn] [BLOKE_UYARI] Is parcacigi C5 500.4 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=170)
+[+ 20.193 sn] [BLOKE_UYARI] Is parcacigi C1 507.0 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=172)
+[+ 20.428 sn] [BLOKE_UYARI] Is parcacigi C2 500.1 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=173)
+[+ 21.612 sn] [BLOKE_UYARI] Is parcacigi C9 503.7 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=180)
+[+ 21.918 sn] [BLOKE_UYARI] Is parcacigi C10 516.6 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=185)
+[+ 25.633 sn] [BLOKE_UYARI] Is parcacigi C3 512.2 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=207)
+[+ 26.096 sn] [BLOKE_UYARI] Is parcacigi C7 518.2 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=208)
+[+ 27.288 sn] [BLOKE_UYARI] Is parcacigi C10 501.7 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=220)
+[+ 28.002 sn] [BLOKE_UYARI] Is parcacigi C9 506.8 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=227)
+[+ 28.243 sn] [BLOKE_UYARI] Is parcacigi C2 514.6 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=230)
+[+ 28.428 sn] [BLOKE_UYARI] Is parcacigi C6 524.9 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=230)
+[+ 29.747 sn] [BLOKE_UYARI] Is parcacigi C8 503.8 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=236)
+[+ 30.035 sn] [SISTEM     ] Ilerleme (30/60 sn) | Uretim=1808, Tuketim=1808, Kilitlenme=0
+[+ 30.562 sn] [BLOKE_UYARI] Is parcacigi C5 524.6 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=241)
+[+ 31.147 sn] [BLOKE_UYARI] Is parcacigi C3 502.6 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=243)
+[+ 32.845 sn] [BLOKE_UYARI] Is parcacigi C1 518.4 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=251)
+[+ 33.568 sn] [BLOKE_UYARI] Is parcacigi C7 508.0 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=257)
+[+ 34.289 sn] [BLOKE_UYARI] Is parcacigi C4 521.0 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=260)
+[+ 35.277 sn] [BLOKE_UYARI] Is parcacigi C8 509.4 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=274)
+[+ 35.792 sn] [BLOKE_UYARI] Is parcacigi C10 517.8 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=278)
+[+ 39.147 sn] [BLOKE_UYARI] Is parcacigi C7 511.7 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=310)
+[+ 39.401 sn] [BLOKE_UYARI] Is parcacigi C1 506.6 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=312)
+[+ 39.959 sn] [BLOKE_UYARI] Is parcacigi C4 519.9 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=319)
+[+ 40.864 sn] [BLOKE_UYARI] Is parcacigi C10 512.3 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=330)
+[+ 43.511 sn] [BLOKE_UYARI] Is parcacigi C3 503.9 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=347)
+[+ 44.564 sn] [BLOKE_UYARI] Is parcacigi C6 511.9 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=349)
+[+ 45.063 sn] [SISTEM     ] Ilerleme (45/60 sn) | Uretim=2710, Tuketim=2710, Kilitlenme=0
+[+ 45.278 sn] [BLOKE_UYARI] Is parcacigi C9 523.3 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=356)
+[+ 45.709 sn] [BLOKE_UYARI] Is parcacigi C2 524.4 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=361)
+[+ 45.893 sn] [BLOKE_UYARI] Is parcacigi C4 503.1 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=361)
+[+ 46.027 sn] [BLOKE_UYARI] Is parcacigi C7 502.1 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=361)
+[+ 46.918 sn] [BLOKE_UYARI] Is parcacigi C10 524.6 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=370)
+[+ 47.485 sn] [BLOKE_UYARI] Is parcacigi C5 502.9 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=370)
+[+ 49.263 sn] [BLOKE_UYARI] Is parcacigi C8 515.9 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=375)
+[+ 49.746 sn] [BLOKE_UYARI] Is parcacigi C1 520.7 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=380)
+[+ 50.905 sn] [BLOKE_UYARI] Is parcacigi C4 504.9 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=391)
+[+ 51.403 sn] [BLOKE_UYARI] Is parcacigi C6 525.0 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=391)
+[+ 51.904 sn] [BLOKE_UYARI] Is parcacigi C2 517.1 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=397)
+[+ 52.247 sn] [BLOKE_UYARI] Is parcacigi C3 519.1 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=397)
+[+ 52.317 sn] [BLOKE_UYARI] Is parcacigi C10 522.2 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=397)
+[+ 53.995 sn] [BLOKE_UYARI] Is parcacigi C9 526.5 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=405)
+[+ 55.677 sn] [BLOKE_UYARI] Is parcacigi C8 510.4 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=412)
+[+ 56.038 sn] [BLOKE_UYARI] Is parcacigi C5 515.0 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=414)
+[+ 56.661 sn] [BLOKE_UYARI] Is parcacigi C4 523.2 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=416)
+[+ 57.614 sn] [BLOKE_UYARI] Is parcacigi C6 501.0 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=421)
+[+ 58.228 sn] [BLOKE_UYARI] Is parcacigi C10 503.3 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=428)
+[+ 59.164 sn] [BLOKE_UYARI] Is parcacigi C9 515.7 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=435)
+[+ 59.534 sn] [BLOKE_UYARI] Is parcacigi C3 511.5 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=435)
+[+ 59.862 sn] [BLOKE_UYARI] Is parcacigi C2 514.5 ms'dir bloke (Tampon Bos (Darbogaz) -> A, cekisme=437)
+[+ 60.034 sn] [SISTEM     ] Simulasyon tamamlandi. Toplam log satiri: 65
+
+======================================================================
+  PERFORMANS VE KILITLENME ANALIZ RAPORU — Deney 4: Darbogaz
+======================================================================
+  Gercek Calisma Suresi       : 60.034 sn
+  Toplam Uretim / Tuketim     : 3607 / 3607 oge
+  Verim (Throughput)          : 60.08 uretim/sn | 60.08 tuketim/sn
+  Ortalama Bekleme Suresi     : 131.173 ms (Medyan p50: 79.253 ms, p95: 408.586 ms)
+    -> Kilit Bekleme Ort.     : 0.028 ms
+    -> Tampon Bekleme Ort.    : 146.378 ms
+  En Uzun Tekil Bloke Suresi  : 1221.080 ms
+  Is Parcacigi Bloke Suresi   : Ort 39.408 sn/ip | Toplam 551.713 sn (%65.64)
+  Kilit Cekisme Orani         : %3.98
+  Ortalama Tampon Dolulugu    : %0.67
+  CPU Kullanimi (getrusage)   : %1.10 (User: 0.160 sn, Sys: 0.499 sn)
+  Kilitlenme (Deadlock)       : 0 toplam (Kilit: 0, Tampon: 0)
+  Kilitlenme Sikligi          : 0.0000 /sn (0.00 /dk) | Kurtarma: 0
+  Uzun Bloke/Darbogaz Uyarisi : 61
+
+  --- Tampon Bazli Istatistikler ---
+  Tampon Kap.   Ekleme    Cikarma   DoluBlk   BosBlk    Cekisme%   OrtDolu% 
+  A      5      3607      3607      0         3769          3.98%     0.67%
+
+  --- Is Parcacigi Bazli Ozet ---
+  Kimlik  Rol          Uretim   Tuketim  Bloke(sn)   OrtBek(ms)  Kurban 
+  P1      Uretici      900      0             0.000      0.022      0
+  P2      Uretici      905      0             0.000      0.028      0
+  P3      Uretici      903      0             0.000      0.029      0
+  P4      Uretici      899      0             0.000      0.024      0
+  C1      Tuketici     0        381          54.905    126.509      0
+  C2      Tuketici     0        347          55.360    144.167      0
+  C3      Tuketici     0        352          55.275    134.164      0
+  C4      Tuketici     0        322          55.677    148.869      0
+  C5      Tuketici     0        352          55.321    124.317      0
+  C6      Tuketici     0        396          54.690    119.149      0
+  C7      Tuketici     0        366          55.133    131.582      0
+  C8      Tuketici     0        384          54.854    125.811      0
+  C9      Tuketici     0        369          55.051    127.432      0
+  C10     Tuketici     0        338          55.447    143.644      0
+======================================================================
+
+  [CSV] Metrikler kaydedildi -> outputs/deney_sonuclari.csv
+
