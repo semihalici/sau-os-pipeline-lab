@@ -10,13 +10,13 @@
 Bu proje, POSIX iş parçacıkları (`pthread`) üzerinde çalışan genelleştirilmiş bir **Üretici–Tüketici ve Ara-İşleyici (Data Pipeline)** eşzamanlılık motoru, **Çift Katmanlı Kaynak Tahsis Grafiği (RAG) / Bekleme Grafiği (WFG)** tabanlı gerçek zamanlı kilitlenme (deadlock) analizörü ve yüksek hassasiyetli performans telemetri sistemini içerir.
 
 ### Öne Çıkan Mimari Özellikler
-- **Genelleştirilmiş Sınırlı Dairesel Tamponlar (`ring_kanal.c`):** Yalnızca sabit `A`/`B` değişkenlerine bağımlı kalmadan, yapılandırma dosyasından istenen ad ve boyutta paylaşılan dairesel kuyruklar oluşturur.
+- **Monotonik Çift İmleçli Dairesel Tamponlar (`ring_kanal.c`):** Linux `kfifo` yaklaşımından esinlenen 64 bit monotonik `yazma_imleci / okuma_imleci` yapısı ile yapılandırmadan okunan herhangi bir ad ve boyutta paylaşılan dairesel kuyruklar oluşturur.
 - **İzlenebilir ve Kesilebilir Kilit Mekanizması:** Standart `pthread_mutex_t` ve `pthread_cond_t` üzerine kurulu mantıksal tampon kilidi; karşılıklı dışlamayı (mutual exclusion), kilit çekişmesi sayımını ve yapay kilitlenme deneyinde (Deney 3) kurban geri çekilmesi (victim rollback) ile güvenli kurtarmayı destekler.
 - **Çift Katmanlı Kilitlenme Gözcüsü (`gozcu_rag.c`):**
-  1. **Katman 1 (Kilit Düzeyi WFG):** Tutulan ve beklenen tampon kilitlerinden Bekleme Grafiği çıkarır, 3-renkli DFS ile tam döngü yolunu (ör. `C1 --[Kilit:B]--> C3 --[Kilit:A]--> C1`) tespit eder.
-  2. **Katman 2 (Tampon Düzeyi Kanal Döngüsü):** Tüm tüketicileri başka bir dolu tamponda bloke olmuş tamponlar arasındaki döngüsel bağımlılıkları yakalar.
+  1. **Katman 1 (Kilit Düzeyi WFG):** Tutulan ve beklenen tampon kilitlerinden Bekleme Grafiği çıkarır; **Coffman–Elphick–Shoshani Grafik İndirgeme (Sink Peeling)** ve **Floyd Kaplumbağa-Tavşan** yürüyüşü ile tam döngü yolunu (ör. `C1 --[Kilit:B]--> C3 --[Kilit:A]--> C1`) tespit eder.
+  2. **Katman 2 (Tampon Düzeyi Kanal Döngüsü):** Tüm tüketicileri başka bir dolu tamponda bloke olmuş tamponlar arasındaki döngüsel bağımlılıkları aynı indirgeme motoruyla yakalar.
   3. **Darboğaz ve Çekişme İzleme:** Döngüsel olmayan uzun bloklanmaları (ör. Deney 4 darboğazı) kilitlenmeden ayırt ederek raporlar.
-- **İki Geçişli Yapılandırma Ayrıştırıcısı (`parser.c`):** Satır sırasından bağımsız çalışır, `//` yorumlarını temizler, en az 3 iş parçacığı kuralını ve tampon-bağlantı tutarlılığını doğrular.
+- **Sonlu Durumlu Mini Lexer Ayrıştırıcısı (`parser.c`):** Satırları token akışına dönüştürüp üç geçişte doğrular; `//` yorumlarını temizler, en az 3 iş parçacığı kuralını ve tampon-bağlantı tutarlılığını katı biçimde denetler.
 - **Yansız Bekleme Dağılımı ve CPU Telemetrisi (`metrik.c`):** `CLOCK_MONOTONIC` zamanlaması, Algorithm R rezervuar örneklemesi ile medyan (`p50`) ve `p95` bekleme süreleri, `getrusage()` ile süreç CPU kullanımı ve CSV dışa aktarımı sunar.
 
 ---

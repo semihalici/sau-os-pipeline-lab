@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-rapor_uret.py — Gercek deney CSV verilerinden vektorel SVG diyagram/grafikler
-iceren, HICBIR KAYNAK KODU BARINDIRMAYAN 6-10 sayfalik akademik teknik rapor
-(docs/REPORT.pdf) uretir.
+rapor_uret.py — Klasik LaTeX / IEEE akademik duzeninde, gercek deney CSV
+verilerinden vektorel SVG diyagram ve grafikler iceren, HICBIR KAYNAK KODU
+BARINDIRMAYAN 6-10 sayfalik teknik rapor (docs/REPORT.pdf) uretir.
 
 Kullanim:
     python3 scripts/rapor_uret.py
@@ -12,7 +12,7 @@ Kullanim:
 import argparse
 import csv
 import html
-import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -21,7 +21,6 @@ CHROME_YOLU = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 
 def tr_sayi(val, ondalik=2):
-    """Ondalik ayracini Turkce virgul ve binlik ayracini nokta yapar."""
     s = f"{val:,.{ondalik}f}"
     return s.replace(",", "_").replace(".", ",").replace("_", ".")
 
@@ -66,474 +65,458 @@ def csv_yukle(csv_yolu):
 
 
 def svg_mimari_diyagram():
-    """Sekil 1: Katmanli sistem mimarisi blok diyagrami (vektorel SVG)."""
+    """Sekil 1: Akademik cizim stilinde katmanli sistem mimarisi."""
     return """
-<svg viewBox="0 0 760 285" width="100%" xmlns="http://www.w3.org/2000/svg" role="img">
+<svg viewBox="0 0 760 278" width="100%" xmlns="http://www.w3.org/2000/svg" role="img">
   <defs>
-    <marker id="ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    <marker id="ok" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1F2937"/>
     </marker>
-    <marker id="ok-kirmizi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/>
-    </marker>
-    <marker id="ok-mavi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D5B79"/>
+    <marker id="ok-bordo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8B1E24"/>
     </marker>
   </defs>
 
-  <rect x="4" y="4" width="752" height="277" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="2" y="2" width="756" height="274" rx="3" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.9"/>
 
-  <!-- Sol: Yapilandirma & Orkestrator -->
-  <rect x="20" y="22" width="142" height="62" rx="7" fill="#0F2C59"/>
-  <text x="91" y="45" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">Yapılandırma Dosyası</text>
-  <text x="91" y="61" text-anchor="middle" fill="#CBD5E1" font-size="9.5">A[n], B[m], t:60</text>
-  <text x="91" y="74" text-anchor="middle" fill="#CBD5E1" font-size="9.5">P&gt;A, A&gt;C, B&gt;C&gt;A</text>
+  <!-- Sol Sutun: Yapilandirma -> Lexer -> Orkestrator -->
+  <rect x="18" y="20" width="144" height="58" rx="3" fill="#F3F4F6" stroke="#1B365D" stroke-width="1.2"/>
+  <text x="90" y="40" text-anchor="middle" fill="#111827" font-size="10.5" font-weight="700">Yapılandırma (.cfg)</text>
+  <text x="90" y="55" text-anchor="middle" fill="#374151" font-size="8.8">A[n], B[m], t:60</text>
+  <text x="90" y="68" text-anchor="middle" fill="#374151" font-size="8.8">P&gt;A, A&gt;C, B&gt;C&gt;A</text>
 
-  <rect x="20" y="108" width="142" height="68" rx="7" fill="#1D5B79"/>
-  <text x="91" y="131" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="700">İki Geçişli Ayrıştırıcı</text>
-  <text x="91" y="147" text-anchor="middle" fill="#E0F2FE" font-size="9.5">Yorum temizleme, sözdizimi</text>
-  <text x="91" y="160" text-anchor="middle" fill="#E0F2FE" font-size="9.5">ve en az 3 iş parçacığı kuralı</text>
+  <rect x="18" y="102" width="144" height="68" rx="3" fill="#EEF2F7" stroke="#1B365D" stroke-width="1.2"/>
+  <text x="90" y="122" text-anchor="middle" fill="#1B365D" font-size="10.5" font-weight="700">Mini Lexer &amp; Ayrıştırıcı</text>
+  <text x="90" y="138" text-anchor="middle" fill="#374151" font-size="8.6">Sonlu durumlu token akışı,</text>
+  <text x="90" y="151" text-anchor="middle" fill="#374151" font-size="8.6">3 geçişli kural doğrulaması</text>
 
-  <rect x="20" y="200" width="142" height="64" rx="7" fill="#E2E8F0" stroke="#64748B" stroke-width="1.2"/>
-  <text x="91" y="222" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700">Ana Orkestratör</text>
-  <text x="91" y="238" text-anchor="middle" fill="#334155" font-size="9.5">Yaşam döngüsü, SIGINT,</text>
-  <text x="91" y="251" text-anchor="middle" fill="#334155" font-size="9.5">süre bitimi &amp; temiz kapanış</text>
+  <rect x="18" y="194" width="144" height="62" rx="3" fill="#F9FAFB" stroke="#4B5563" stroke-width="1.1"/>
+  <text x="90" y="214" text-anchor="middle" fill="#111827" font-size="10.5" font-weight="700">Ana Orkestratör</text>
+  <text x="90" y="229" text-anchor="middle" fill="#374151" font-size="8.6">Yaşam döngüsü, SIGINT,</text>
+  <text x="90" y="242" text-anchor="middle" fill="#374151" font-size="8.6">t süresi &amp; temiz kapanış</text>
 
-  <line x1="91" y1="84" x2="91" y2="106" stroke="#334155" stroke-width="1.6" marker-end="url(#ok)"/>
-  <line x1="91" y1="176" x2="91" y2="198" stroke="#334155" stroke-width="1.6" marker-end="url(#ok)"/>
+  <line x1="90" y1="78" x2="90" y2="100" stroke="#1F2937" stroke-width="1.3" marker-end="url(#ok)"/>
+  <line x1="90" y1="170" x2="90" y2="192" stroke="#1F2937" stroke-width="1.3" marker-end="url(#ok)"/>
 
-  <!-- Orta: Eszamanli Veri Hatti -->
-  <rect x="184" y="22" width="356" height="172" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-dasharray="4 3" stroke-width="1.2"/>
-  <text x="362" y="39" text-anchor="middle" fill="#0F2C59" font-size="11" font-weight="700">Eşzamanlı Veri Hattı (POSIX İş Parçacıkları)</text>
+  <!-- Orta Alan: Eszamanli Veri Hatti -->
+  <rect x="182" y="20" width="356" height="164" rx="3" fill="#FAFAFA" stroke="#6B7280" stroke-dasharray="4 3" stroke-width="1"/>
+  <text x="360" y="37" text-anchor="middle" fill="#1B365D" font-size="10.5" font-weight="700">Eşzamanlı Veri Hattı (POSIX İş Parçacıkları)</text>
 
-  <!-- Ureticiler -->
-  <rect x="198" y="54" width="84" height="50" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.2"/>
-  <text x="240" y="75" text-anchor="middle" fill="#1E3A8A" font-size="10.5" font-weight="700">Üreticiler</text>
-  <text x="240" y="90" text-anchor="middle" fill="#1E40AF" font-size="9">P1, P2, ..., Pn</text>
+  <rect x="194" y="52" width="80" height="48" rx="3" fill="#FFFFFF" stroke="#1B365D" stroke-width="1.2"/>
+  <text x="234" y="72" text-anchor="middle" fill="#111827" font-size="10" font-weight="700">Üreticiler</text>
+  <text x="234" y="87" text-anchor="middle" fill="#4B5563" font-size="8.6">P1, P2, ..., Pn</text>
 
-  <!-- Dairesel Tamponlar -->
-  <rect x="304" y="50" width="118" height="58" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.4"/>
-  <text x="363" y="69" text-anchor="middle" fill="#92400E" font-size="10.2" font-weight="700">Dairesel Tampon</text>
-  <text x="363" y="83" text-anchor="middle" fill="#B45309" font-size="8.8">A[N], B[M], ...</text>
-  <text x="363" y="96" text-anchor="middle" fill="#78350F" font-size="7.9">İzlenen Kilit + Koşul Değ.</text>
+  <rect x="296" y="48" width="128" height="56" rx="3" fill="#FEF9EB" stroke="#92400E" stroke-width="1.3"/>
+  <text x="360" y="66" text-anchor="middle" fill="#78350F" font-size="8.8" font-weight="700">Monotonik Dairesel Kanal</text>
+  <text x="360" y="80" text-anchor="middle" fill="#92400E" font-size="8.3">yazma / okuma imleci (A, B)</text>
+  <text x="360" y="93" text-anchor="middle" fill="#78350F" font-size="7.9">İzlenen Kilit + 3 Koşul Değ.</text>
 
-  <!-- Tuketiciler -->
-  <rect x="448" y="54" width="80" height="50" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.2"/>
-  <text x="488" y="75" text-anchor="middle" fill="#14532D" font-size="10.5" font-weight="700">Tüketiciler</text>
-  <text x="488" y="90" text-anchor="middle" fill="#166534" font-size="9">C1, C2, ..., Cm</text>
+  <rect x="446" y="52" width="80" height="48" rx="3" fill="#FFFFFF" stroke="#1F6F54" stroke-width="1.2"/>
+  <text x="486" y="72" text-anchor="middle" fill="#111827" font-size="10" font-weight="700">Tüketiciler</text>
+  <text x="486" y="87" text-anchor="middle" fill="#4B5563" font-size="8.6">C1, C2, ..., Cm</text>
 
-  <!-- Ara Isleyiciler -->
-  <rect x="278" y="132" width="170" height="48" rx="6" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.3"/>
-  <text x="363" y="152" text-anchor="middle" fill="#4C1D95" font-size="10.5" font-weight="700">Ara-İşleyiciler (B&gt;C&gt;A / A&gt;C&gt;B)</text>
-  <text x="363" y="167" text-anchor="middle" fill="#5B21B6" font-size="9">Normal veya Zıt Kilit Sırası Modu</text>
+  <rect x="274" y="126" width="172" height="46" rx="3" fill="#F3F4F6" stroke="#374151" stroke-width="1.2"/>
+  <text x="360" y="145" text-anchor="middle" fill="#111827" font-size="9.8" font-weight="700">Ara-İşleyiciler (B&gt;C&gt;A / A&gt;C&gt;B)</text>
+  <text x="360" y="159" text-anchor="middle" fill="#4B5563" font-size="8.5">Ayrık Kilit veya Zıt Kilit Modu</text>
 
-  <line x1="282" y1="79" x2="302" y2="79" stroke="#334155" stroke-width="1.6" marker-end="url(#ok)"/>
-  <line x1="422" y1="79" x2="446" y2="79" stroke="#334155" stroke-width="1.6" marker-end="url(#ok)"/>
-  <path d="M 340 108 L 340 130" stroke="#7C3AED" stroke-width="1.5" marker-end="url(#ok)"/>
-  <path d="M 386 132 L 386 110" stroke="#7C3AED" stroke-width="1.5" marker-end="url(#ok)"/>
+  <line x1="274" y1="76" x2="296" y2="76" stroke="#1F2937" stroke-width="1.4" marker-end="url(#ok)"/>
+  <line x1="422" y1="76" x2="444" y2="76" stroke="#1F2937" stroke-width="1.4" marker-end="url(#ok)"/>
+  <line x1="336" y1="104" x2="336" y2="124" stroke="#374151" stroke-width="1.3" marker-end="url(#ok)"/>
+  <line x1="384" y1="126" x2="384" y2="106" stroke="#374151" stroke-width="1.3" marker-end="url(#ok)"/>
 
   <!-- Alt Orta: Log & Telemetri -->
-  <rect x="184" y="210" width="170" height="54" rx="7" fill="#F1F5F9" stroke="#475569" stroke-width="1.2"/>
-  <text x="269" y="232" text-anchor="middle" fill="#0F172A" font-size="10.5" font-weight="700">Tamponlu Olay Günlüğü</text>
-  <text x="269" y="247" text-anchor="middle" fill="#475569" font-size="9">64 KB dosya tamponu + kilitli yazım</text>
+  <rect x="182" y="200" width="170" height="56" rx="3" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.1"/>
+  <text x="267" y="221" text-anchor="middle" fill="#111827" font-size="10" font-weight="700">Tamponlu Olay Günlüğü</text>
+  <text x="267" y="236" text-anchor="middle" fill="#4B5563" font-size="8.5">64 KB dosya tamponu, nedensel sıra</text>
 
-  <rect x="370" y="210" width="170" height="54" rx="7" fill="#F1F5F9" stroke="#475569" stroke-width="1.2"/>
-  <text x="455" y="232" text-anchor="middle" fill="#0F172A" font-size="10.5" font-weight="700">Telemetri &amp; Rezervuar</text>
-  <text x="455" y="247" text-anchor="middle" fill="#475569" font-size="9">p50/p95 bekleme, CPU, CSV çıktısı</text>
+  <rect x="368" y="200" width="170" height="56" rx="3" fill="#FFFFFF" stroke="#4B5563" stroke-width="1.1"/>
+  <text x="453" y="221" text-anchor="middle" fill="#111827" font-size="10" font-weight="700">Telemetri &amp; Rezervuar</text>
+  <text x="453" y="236" text-anchor="middle" fill="#4B5563" font-size="8.5">Algorithm R (p50/p95), CPU, CSV</text>
 
   <!-- Sag: Gozcu RAG/WFG -->
-  <rect x="562" y="22" width="180" height="242" rx="8" fill="#FEF2F2" stroke="#DC2626" stroke-width="1.4"/>
-  <text x="652" y="45" text-anchor="middle" fill="#991B1B" font-size="11.5" font-weight="700">Çift Katmanlı Gözcü</text>
-  <text x="652" y="60" text-anchor="middle" fill="#B91C1C" font-size="9.5">(Bağımsız İzleme Parçacığı)</text>
+  <rect x="558" y="20" width="184" height="236" rx="3" fill="#FDF7F7" stroke="#8B1E24" stroke-width="1.3"/>
+  <text x="650" y="40" text-anchor="middle" fill="#8B1E24" font-size="10.5" font-weight="700">Çift Katmanlı RAG/WFG Gözcü</text>
+  <text x="650" y="54" text-anchor="middle" fill="#6B7280" font-size="8.5">(20 ms Periyodik Bağımsız İzleyici)</text>
 
-  <rect x="576" y="74" width="152" height="46" rx="5" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
-  <text x="652" y="93" text-anchor="middle" fill="#7F1D1D" font-size="9.5" font-weight="700">Katman 1: Kilit WFG</text>
-  <text x="652" y="108" text-anchor="middle" fill="#991B1B" font-size="8.5">3-Renkli DFS ile AB-BA / N-Döngü</text>
+  <rect x="572" y="66" width="156" height="48" rx="2" fill="#FFFFFF" stroke="#D1D5DB"/>
+  <text x="650" y="84" text-anchor="middle" fill="#111827" font-size="9.2" font-weight="700">Katman 1: Kilit WFG</text>
+  <text x="650" y="98" text-anchor="middle" fill="#4B5563" font-size="8.2">Grafik İndirgeme + Floyd Yürüyüşü</text>
 
-  <rect x="576" y="130" width="152" height="46" rx="5" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
-  <text x="652" y="149" text-anchor="middle" fill="#7F1D1D" font-size="9.5" font-weight="700">Katman 2: Kanal Döngüsü</text>
-  <text x="652" y="164" text-anchor="middle" fill="#991B1B" font-size="8.5">Tampon doluluk bağımlılık grafiği</text>
+  <rect x="572" y="124" width="156" height="48" rx="2" fill="#FFFFFF" stroke="#D1D5DB"/>
+  <text x="650" y="142" text-anchor="middle" fill="#111827" font-size="9.2" font-weight="700">Katman 2: Kanal Döngüsü</text>
+  <text x="650" y="156" text-anchor="middle" fill="#4B5563" font-size="8.2">Tampon doluluk indirgeme grafiği</text>
 
-  <rect x="576" y="186" width="152" height="62" rx="5" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="1"/>
-  <text x="652" y="205" text-anchor="middle" fill="#7F1D1D" font-size="9.5" font-weight="700">Kurtarma &amp; Darboğaz</text>
-  <text x="652" y="220" text-anchor="middle" fill="#991B1B" font-size="8.5">Dönen kurban seçimi (geri çekilme)</text>
-  <text x="652" y="234" text-anchor="middle" fill="#991B1B" font-size="8.5">Uzun bloke &amp; kaynak çekişme uyarısı</text>
+  <rect x="572" y="182" width="156" height="60" rx="2" fill="#FFFFFF" stroke="#D1D5DB"/>
+  <text x="650" y="200" text-anchor="middle" fill="#111827" font-size="9.2" font-weight="700">Kurtarma &amp; Darboğaz</text>
+  <text x="650" y="214" text-anchor="middle" fill="#4B5563" font-size="8.2">Dönen kurban geri çekilmesi</text>
+  <text x="650" y="228" text-anchor="middle" fill="#4B5563" font-size="8.2">Uzun bloke &amp; kaynak çekişme izi</text>
 
-  <!-- Baglanti oklari -->
-  <line x1="162" y1="232" x2="182" y2="232" stroke="#1D5B79" stroke-width="1.5" marker-end="url(#ok-mavi)"/>
-  <line x1="540" y1="90" x2="560" y2="90" stroke="#1D5B79" stroke-width="1.6" marker-end="url(#ok-mavi)"/>
-  <line x1="562" y1="158" x2="542" y2="158" stroke="#B91C1C" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#ok-kirmizi)"/>
-  <line x1="362" y1="194" x2="290" y2="208" stroke="#334155" stroke-width="1.3" marker-end="url(#ok)"/>
-  <line x1="395" y1="194" x2="445" y2="208" stroke="#334155" stroke-width="1.3" marker-end="url(#ok)"/>
+  <line x1="162" y1="226" x2="180" y2="226" stroke="#1F2937" stroke-width="1.3" marker-end="url(#ok)"/>
+  <line x1="538" y1="88" x2="556" y2="88" stroke="#1F2937" stroke-width="1.4" marker-end="url(#ok)"/>
+  <line x1="558" y1="152" x2="540" y2="152" stroke="#8B1E24" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#ok-bordo)"/>
+  <line x1="340" y1="184" x2="290" y2="198" stroke="#4B5563" stroke-width="1.2" marker-end="url(#ok)"/>
+  <line x1="390" y1="184" x2="438" y2="198" stroke="#4B5563" stroke-width="1.2" marker-end="url(#ok)"/>
 </svg>
 """
 
 
 def svg_senkronizasyon_diyagram():
-    """Sekil 2: Izlenebilir kilit hiyerarsisi ve kosul degiskeni durum gecisi."""
+    """Sekil 2: Izlenebilir kilit ve kosul degiskeni durum diyagrami (akademik stil)."""
     return """
-<svg viewBox="0 0 760 225" width="100%" xmlns="http://www.w3.org/2000/svg" role="img">
+<svg viewBox="0 0 760 218" width="100%" xmlns="http://www.w3.org/2000/svg" role="img">
   <defs>
-    <marker id="ok2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E293B"/>
+    <marker id="ok2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1F2937"/>
     </marker>
-    <marker id="ok2-red" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C"/>
+    <marker id="ok2-bordo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8B1E24"/>
     </marker>
   </defs>
-  <rect x="4" y="4" width="752" height="217" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="2" y="2" width="756" height="214" rx="3" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.9"/>
 
-  <!-- Durum kutulari -->
-  <rect x="22" y="76" width="110" height="52" rx="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
-  <text x="77" y="99" text-anchor="middle" fill="#0C4A6E" font-size="10.5" font-weight="700">ÇALIŞIYOR</text>
-  <text x="77" y="114" text-anchor="middle" fill="#0369A1" font-size="8.8">Üretim / Hesaplama</text>
+  <rect x="20" y="74" width="112" height="50" rx="22" fill="#EEF2F7" stroke="#1B365D" stroke-width="1.3"/>
+  <text x="76" y="96" text-anchor="middle" fill="#1B365D" font-size="10" font-weight="700">ÇALIŞIYOR</text>
+  <text x="76" y="110" text-anchor="middle" fill="#374151" font-size="8.4">Üretim / Hesaplama</text>
 
-  <rect x="176" y="24" width="146" height="54" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
-  <text x="249" y="46" text-anchor="middle" fill="#92400E" font-size="10.5" font-weight="700">KİLİT BEKLİYOR</text>
-  <text x="249" y="61" text-anchor="middle" fill="#B45309" font-size="8.8">RAG: T → Kilit:X kenarı</text>
+  <rect x="176" y="22" width="146" height="52" rx="3" fill="#FEF9EB" stroke="#92400E" stroke-width="1.3"/>
+  <text x="249" y="43" text-anchor="middle" fill="#78350F" font-size="10" font-weight="700">KİLİT BEKLİYOR</text>
+  <text x="249" y="57" text-anchor="middle" fill="#92400E" font-size="8.4">RAG: T → Kilit:X kenarı</text>
 
-  <rect x="372" y="76" width="144" height="54" rx="8" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.6"/>
-  <text x="444" y="98" text-anchor="middle" fill="#14532D" font-size="10.5" font-weight="700">KRİTİK BÖLGE</text>
-  <text x="444" y="113" text-anchor="middle" fill="#166534" font-size="8.8">RAG: Kilit:X → T (Sahip)</text>
+  <rect x="374" y="74" width="144" height="50" rx="3" fill="#EDF7F2" stroke="#1F6F54" stroke-width="1.4"/>
+  <text x="446" y="96" text-anchor="middle" fill="#14532D" font-size="10" font-weight="700">KRİTİK BÖLGE</text>
+  <text x="446" y="110" text-anchor="middle" fill="#1F6F54" font-size="8.4">RAG: Kilit:X → T (Sahip)</text>
 
-  <rect x="176" y="142" width="146" height="54" rx="8" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
-  <text x="249" y="164" text-anchor="middle" fill="#4C1D95" font-size="10.5" font-weight="700">TAMPON BEKLİYOR</text>
-  <text x="249" y="179" text-anchor="middle" fill="#5B21B6" font-size="8.8">Dolu/Boş Koşul Değişkeni</text>
+  <rect x="176" y="138" width="146" height="52" rx="3" fill="#F3F4F6" stroke="#374151" stroke-width="1.3"/>
+  <text x="249" y="159" text-anchor="middle" fill="#111827" font-size="10" font-weight="700">TAMPON BEKLİYOR</text>
+  <text x="249" y="173" text-anchor="middle" fill="#4B5563" font-size="8.4">Dolu / Boş Koşul Değişkeni</text>
 
-  <rect x="576" y="24" width="160" height="54" rx="8" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.5"/>
-  <text x="656" y="46" text-anchor="middle" fill="#991B1B" font-size="10.5" font-weight="700">KURBAN GERİ ÇEKİLME</text>
-  <text x="656" y="61" text-anchor="middle" fill="#B91C1C" font-size="8.8">İlk kilit bırakılır + kısa bekleme</text>
+  <rect x="578" y="22" width="160" height="52" rx="3" fill="#FDF2F2" stroke="#8B1E24" stroke-width="1.3"/>
+  <text x="658" y="43" text-anchor="middle" fill="#8B1E24" font-size="10" font-weight="700">KURBAN GERİ ÇEKİLME</text>
+  <text x="658" y="57" text-anchor="middle" fill="#7F1D1D" font-size="8.4">İlk kilit bırakılır + kısa bekleme</text>
 
-  <rect x="576" y="142" width="160" height="54" rx="8" fill="#F1F5F9" stroke="#475569" stroke-width="1.4"/>
-  <text x="656" y="164" text-anchor="middle" fill="#0F172A" font-size="10.5" font-weight="700">KİLİDİ BIRAK &amp; UYANDIR</text>
-  <text x="656" y="179" text-anchor="middle" fill="#334155" font-size="8.8">Kuyruk/kilit koşulu sinyallenir</text>
+  <rect x="578" y="138" width="160" height="52" rx="3" fill="#F9FAFB" stroke="#4B5563" stroke-width="1.2"/>
+  <text x="658" y="159" text-anchor="middle" fill="#111827" font-size="10" font-weight="700">KİLİDİ BIRAK &amp; UYANDIR</text>
+  <text x="658" y="173" text-anchor="middle" fill="#374151" font-size="8.4">Koşul değişkenleri sinyallenir</text>
 
-  <!-- Gecis oklari -->
-  <path d="M 110 76 L 174 52" stroke="#1E293B" stroke-width="1.5" marker-end="url(#ok2)"/>
-  <text x="122" y="48" fill="#334155" font-size="8.2">Kilit doluysa</text>
+  <path d="M 108 74 L 174 50" stroke="#1F2937" stroke-width="1.3" marker-end="url(#ok2)"/>
+  <text x="118" y="46" fill="#374151" font-size="8">Kilit doluysa</text>
 
-  <path d="M 132 102 L 370 102" stroke="#1E293B" stroke-width="1.5" marker-end="url(#ok2)"/>
-  <text x="251" y="96" text-anchor="middle" fill="#166534" font-size="8.2" font-weight="600">Kilit boştaysa doğrudan al</text>
+  <path d="M 132 99 L 372 99" stroke="#1F2937" stroke-width="1.3" marker-end="url(#ok2)"/>
+  <text x="252" y="93" text-anchor="middle" fill="#1F6F54" font-size="8.1" font-weight="600">Kilit boştaysa doğrudan al</text>
 
-  <path d="M 322 52 L 392 76" stroke="#1E293B" stroke-width="1.5" marker-end="url(#ok2)"/>
-  <text x="366" y="53" fill="#334155" font-size="8.2">Serbest kaldı</text>
+  <path d="M 322 50 L 394 74" stroke="#1F2937" stroke-width="1.3" marker-end="url(#ok2)"/>
+  <text x="368" y="51" fill="#374151" font-size="8">Serbest kaldı</text>
 
-  <path d="M 322 44 L 574 44" stroke="#B91C1C" stroke-width="1.5" stroke-dasharray="4 2" marker-end="url(#ok2-red)"/>
-  <text x="448" y="37" text-anchor="middle" fill="#991B1B" font-size="8.2" font-weight="600">Gözcü WFG döngüsü buldu (Kurban)</text>
+  <path d="M 322 42 L 576 42" stroke="#8B1E24" stroke-width="1.4" stroke-dasharray="4 2" marker-end="url(#ok2-bordo)"/>
+  <text x="449" y="35" text-anchor="middle" fill="#8B1E24" font-size="8.1" font-weight="600">Gözcü indirgeme + Floyd döngüsü buldu (Kurban)</text>
 
-  <path d="M 412 130 L 324 162" stroke="#1E293B" stroke-width="1.5" marker-end="url(#ok2)"/>
-  <text x="394" y="158" fill="#5B21B6" font-size="8.2">Tampon dolu/boş</text>
-  <text x="394" y="169" fill="#5B21B6" font-size="8.2">(kilidi atomik bırak)</text>
+  <path d="M 414 124 L 324 158" stroke="#1F2937" stroke-width="1.3" marker-end="url(#ok2)"/>
+  <text x="396" y="153" fill="#374151" font-size="8">Tampon dolu/boş</text>
+  <text x="396" y="164" fill="#374151" font-size="8">(kilidi atomik bırak)</text>
 
-  <path d="M 176 168 L 100 130" stroke="#1E293B" stroke-width="1.5" marker-end="url(#ok2)"/>
-  <text x="112" y="166" fill="#334155" font-size="8.2">Sinyal geldi</text>
+  <path d="M 176 164 L 100 126" stroke="#1F2937" stroke-width="1.3" marker-end="url(#ok2)"/>
+  <text x="110" y="162" fill="#374151" font-size="8">Sinyal geldi</text>
 
-  <path d="M 516 116 L 574 156" stroke="#1E293B" stroke-width="1.5" marker-end="url(#ok2)"/>
-  <text x="562" y="128" fill="#166534" font-size="8.2">Ekle/Çıkar</text>
+  <path d="M 518 112 L 576 152" stroke="#1F2937" stroke-width="1.3" marker-end="url(#ok2)"/>
+  <text x="562" y="123" fill="#1F6F54" font-size="8">Ekle / Çıkar</text>
 
-  <path d="M 656 196 L 656 210 L 77 210 L 77 130" fill="none" stroke="#475569" stroke-width="1.4" marker-end="url(#ok2)"/>
-  <text x="366" y="206" text-anchor="middle" fill="#475569" font-size="8.2">İşlem tamamlandı / sonraki döngü</text>
+  <path d="M 658 190 L 658 205 L 76 205 L 76 126" fill="none" stroke="#4B5563" stroke-width="1.2" marker-end="url(#ok2)"/>
+  <text x="366" y="201" text-anchor="middle" fill="#4B5563" font-size="8">İşlem tamamlandı / sonraki çevrim</text>
 </svg>
 """
 
 
 def svg_rag_wfg_diyagram():
-    """Sekil 3: Cift katmanli RAG -> WFG donusumu ve AB-BA dongusu."""
+    """Sekil 3: Grafik Indirgeme (Sink Peeling) + Floyd Kaplumbaga-Tavsan dongu cikarimi."""
     return """
-<svg viewBox="0 0 760 235" width="100%" xmlns="http://www.w3.org/2000/svg" role="img">
+<svg viewBox="0 0 760 226" width="100%" xmlns="http://www.w3.org/2000/svg" role="img">
   <defs>
-    <marker id="ok3-mavi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D5B79"/>
+    <marker id="ok3-lacivert" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B365D"/>
     </marker>
-    <marker id="ok3-kirmizi" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#DC2626"/>
+    <marker id="ok3-bordo" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#8B1E24"/>
     </marker>
   </defs>
-  <rect x="4" y="4" width="752" height="227" rx="10" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+  <rect x="2" y="2" width="756" height="222" rx="3" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.9"/>
 
-  <!-- Sol Panel: RAG -->
-  <rect x="18" y="18" width="248" height="198" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
-  <text x="142" y="38" text-anchor="middle" fill="#0F2C59" font-size="11" font-weight="700">1. Kaynak Tahsis Grafiği (RAG)</text>
+  <!-- Panel 1: RAG -->
+  <rect x="16" y="16" width="234" height="194" rx="2" fill="#FAFAFA" stroke="#D1D5DB"/>
+  <text x="133" y="34" text-anchor="middle" fill="#1B365D" font-size="10.2" font-weight="700">1. Kaynak Tahsis Grafiği (RAG)</text>
 
-  <circle cx="72" cy="96" r="24" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6"/>
-  <text x="72" y="100" text-anchor="middle" fill="#1E3A8A" font-size="11" font-weight="700">C1</text>
+  <circle cx="64" cy="96" r="22" fill="#EEF2F7" stroke="#1B365D" stroke-width="1.4"/>
+  <text x="64" y="100" text-anchor="middle" fill="#1B365D" font-size="10.5" font-weight="700">C1</text>
 
-  <circle cx="212" cy="96" r="24" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.6"/>
-  <text x="212" y="100" text-anchor="middle" fill="#1E3A8A" font-size="11" font-weight="700">C3</text>
+  <circle cx="202" cy="96" r="22" fill="#EEF2F7" stroke="#1B365D" stroke-width="1.4"/>
+  <text x="202" y="100" text-anchor="middle" fill="#1B365D" font-size="10.5" font-weight="700">C3</text>
 
-  <rect x="112" y="52" width="60" height="30" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
-  <text x="142" y="71" text-anchor="middle" fill="#92400E" font-size="9.5" font-weight="700">Kilit:A</text>
+  <rect x="103" y="50" width="60" height="28" rx="2" fill="#FEF9EB" stroke="#92400E" stroke-width="1.3"/>
+  <text x="133" y="68" text-anchor="middle" fill="#78350F" font-size="9.2" font-weight="700">Kilit:A</text>
 
-  <rect x="112" y="128" width="60" height="30" rx="4" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
-  <text x="142" y="147" text-anchor="middle" fill="#92400E" font-size="9.5" font-weight="700">Kilit:B</text>
+  <rect x="103" y="126" width="60" height="28" rx="2" fill="#FEF9EB" stroke="#92400E" stroke-width="1.3"/>
+  <text x="133" y="144" text-anchor="middle" fill="#78350F" font-size="9.2" font-weight="700">Kilit:B</text>
 
-  <!-- Tahsis kenarlari (R -> T) mavi -->
-  <line x1="112" y1="68" x2="94" y2="82" stroke="#1D5B79" stroke-width="1.8" marker-end="url(#ok3-mavi)"/>
-  <line x1="172" y1="142" x2="192" y2="116" stroke="#1D5B79" stroke-width="1.8" marker-end="url(#ok3-mavi)"/>
-  <!-- Istek kenarlari (T -> R) kirmizi kesikli -->
-  <line x1="92" y1="114" x2="112" y2="136" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#ok3-kirmizi)"/>
-  <line x1="192" y1="80" x2="173" y2="69" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#ok3-kirmizi)"/>
+  <line x1="103" y1="66" x2="84" y2="81" stroke="#1B365D" stroke-width="1.6" marker-end="url(#ok3-lacivert)"/>
+  <line x1="163" y1="138" x2="183" y2="114" stroke="#1B365D" stroke-width="1.6" marker-end="url(#ok3-lacivert)"/>
+  <line x1="82" y1="112" x2="103" y2="133" stroke="#8B1E24" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#ok3-bordo)"/>
+  <line x1="183" y1="80" x2="164" y2="67" stroke="#8B1E24" stroke-width="1.6" stroke-dasharray="4 2" marker-end="url(#ok3-bordo)"/>
 
-  <text x="142" y="184" text-anchor="middle" fill="#1D5B79" font-size="8.8">Düz ok: Tahsis (R → T)</text>
-  <text x="142" y="198" text-anchor="middle" fill="#DC2626" font-size="8.8">Kesikli ok: Bekleyen İstek (T → R)</text>
+  <text x="133" y="179" text-anchor="middle" fill="#1B365D" font-size="8.4">Düz ok: Tahsis kenarı (R → T)</text>
+  <text x="133" y="193" text-anchor="middle" fill="#8B1E24" font-size="8.4">Kesikli ok: Bekleyen istek (T → R)</text>
 
-  <!-- Orta Panel: WFG + 3-Renkli DFS -->
-  <rect x="280" y="18" width="222" height="198" rx="8" fill="#FEF2F2" stroke="#FCA5A5"/>
-  <text x="391" y="38" text-anchor="middle" fill="#991B1B" font-size="11" font-weight="700">2. Bekleme Grafiği (WFG)</text>
+  <!-- Panel 2: Grafik Indirgeme + Floyd -->
+  <rect x="264" y="16" width="244" height="194" rx="2" fill="#FDF7F7" stroke="#E5C5C7"/>
+  <text x="386" y="34" text-anchor="middle" fill="#8B1E24" font-size="10.2" font-weight="700">2. İndirgeme (Peeling) + Floyd</text>
 
-  <circle cx="332" cy="112" r="24" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
-  <text x="332" y="116" text-anchor="middle" fill="#991B1B" font-size="11" font-weight="700">C1</text>
+  <!-- Soyulan kuyruk dugumu ornegi -->
+  <circle cx="300" cy="70" r="15" fill="#F3F4F6" stroke="#9CA3AF" stroke-dasharray="3 2"/>
+  <text x="300" y="73" text-anchor="middle" fill="#6B7280" font-size="8.5">P1</text>
+  <line x1="315" y1="76" x2="334" y2="92" stroke="#9CA3AF" stroke-width="1.2" stroke-dasharray="3 2" marker-end="url(#ok3-lacivert)"/>
+  <text x="299" y="102" text-anchor="middle" fill="#6B7280" font-size="7.4">dışlandı</text>
 
-  <circle cx="450" cy="112" r="24" fill="#FEE2E2" stroke="#DC2626" stroke-width="1.8"/>
-  <text x="450" y="116" text-anchor="middle" fill="#991B1B" font-size="11" font-weight="700">C3</text>
+  <circle cx="352" cy="108" r="21" fill="#FCEAEA" stroke="#8B1E24" stroke-width="1.6"/>
+  <text x="352" y="112" text-anchor="middle" fill="#8B1E24" font-size="10.5" font-weight="700">C1</text>
 
-  <path d="M 354 100 Q 391 72 428 100" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#ok3-kirmizi)"/>
-  <text x="391" y="80" text-anchor="middle" fill="#991B1B" font-size="8.8" font-weight="700">Kilit:B bekliyor</text>
+  <circle cx="460" cy="108" r="21" fill="#FCEAEA" stroke="#8B1E24" stroke-width="1.6"/>
+  <text x="460" y="112" text-anchor="middle" fill="#8B1E24" font-size="10.5" font-weight="700">C3</text>
 
-  <path d="M 428 124 Q 391 152 354 124" fill="none" stroke="#DC2626" stroke-width="2" marker-end="url(#ok3-kirmizi)"/>
-  <text x="391" y="156" text-anchor="middle" fill="#991B1B" font-size="8.8" font-weight="700">Kilit:A bekliyor</text>
+  <path d="M 372 96 Q 406 72 440 96" fill="none" stroke="#8B1E24" stroke-width="1.7" marker-end="url(#ok3-bordo)"/>
+  <text x="406" y="79" text-anchor="middle" fill="#8B1E24" font-size="8.2" font-weight="700">Kilit:B</text>
 
-  <text x="391" y="184" text-anchor="middle" fill="#7F1D1D" font-size="8.8" font-weight="600">3-Renkli DFS: GRİ düğüme geri kenar</text>
-  <text x="391" y="198" text-anchor="middle" fill="#7F1D1D" font-size="8.8">FNV-1a imza ile çift sayım önlenir</text>
+  <path d="M 440 120 Q 406 144 372 120" fill="none" stroke="#8B1E24" stroke-width="1.7" marker-end="url(#ok3-bordo)"/>
+  <text x="406" y="148" text-anchor="middle" fill="#8B1E24" font-size="8.2" font-weight="700">Kilit:A</text>
 
-  <!-- Sag Panel: Katman 2 Kanal Dongusu -->
-  <rect x="516" y="18" width="226" height="198" rx="8" fill="#FFFFFF" stroke="#CBD5E1"/>
-  <text x="629" y="38" text-anchor="middle" fill="#0F2C59" font-size="11" font-weight="700">3. Katman 2: Tampon Döngüsü</text>
+  <text x="386" y="177" text-anchor="middle" fill="#374151" font-size="8.2">Çıkış derecesi 0 düğümler elenir; kalan</text>
+  <text x="386" y="191" text-anchor="middle" fill="#8B1E24" font-size="8.2" font-weight="600">alt-grafikte Floyd yalnızca saf döngüyü çıkarır</text>
 
-  <rect x="536" y="86" width="66" height="44" rx="6" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.6"/>
-  <text x="569" y="105" text-anchor="middle" fill="#4C1D95" font-size="10.5" font-weight="700">A [DOLU]</text>
-  <text x="569" y="119" text-anchor="middle" fill="#5B21B6" font-size="8.5">5 / 5 öğe</text>
+  <!-- Panel 3: Katman 2 Kanal Dongusu -->
+  <rect x="522" y="16" width="222" height="194" rx="2" fill="#FAFAFA" stroke="#D1D5DB"/>
+  <text x="633" y="34" text-anchor="middle" fill="#1B365D" font-size="10.2" font-weight="700">3. Katman 2: Tampon Döngüsü</text>
 
-  <rect x="656" y="86" width="66" height="44" rx="6" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.6"/>
-  <text x="689" y="105" text-anchor="middle" fill="#4C1D95" font-size="10.5" font-weight="700">B [DOLU]</text>
-  <text x="689" y="119" text-anchor="middle" fill="#5B21B6" font-size="8.5">5 / 5 öğe</text>
+  <rect x="540" y="84" width="66" height="42" rx="3" fill="#EEF2F7" stroke="#1B365D" stroke-width="1.4"/>
+  <text x="573" y="102" text-anchor="middle" fill="#1B365D" font-size="10" font-weight="700">A [DOLU]</text>
+  <text x="573" y="116" text-anchor="middle" fill="#4B5563" font-size="8.2">5 / 5 öğe</text>
 
-  <path d="M 602 96 Q 629 74 654 96" fill="none" stroke="#7C3AED" stroke-width="1.8" marker-end="url(#ok3-kirmizi)"/>
-  <text x="629" y="79" text-anchor="middle" fill="#5B21B6" font-size="8.2">A&gt;C&gt;B bloke</text>
+  <rect x="660" y="84" width="66" height="42" rx="3" fill="#EEF2F7" stroke="#1B365D" stroke-width="1.4"/>
+  <text x="693" y="102" text-anchor="middle" fill="#1B365D" font-size="10" font-weight="700">B [DOLU]</text>
+  <text x="693" y="116" text-anchor="middle" fill="#4B5563" font-size="8.2">5 / 5 öğe</text>
 
-  <path d="M 656 120 Q 629 142 604 120" fill="none" stroke="#7C3AED" stroke-width="1.8" marker-end="url(#ok3-kirmizi)"/>
-  <text x="629" y="144" text-anchor="middle" fill="#5B21B6" font-size="8.2">B&gt;C&gt;A bloke</text>
+  <path d="M 606 94 Q 633 74 658 94" fill="none" stroke="#8B1E24" stroke-width="1.6" marker-end="url(#ok3-bordo)"/>
+  <text x="633" y="78" text-anchor="middle" fill="#374151" font-size="8">A&gt;C&gt;B bloke</text>
 
-  <text x="629" y="176" text-anchor="middle" fill="#334155" font-size="8.6">Aktif boşaltıcı yoksa (dolu döngüsü)</text>
-  <text x="629" y="190" text-anchor="middle" fill="#334155" font-size="8.6">Tampon-Düzeyi Kilitlenme bildirilir;</text>
-  <text x="629" y="204" text-anchor="middle" fill="#0F766E" font-size="8.6" font-weight="600">boş bekleme = darboğaz (0 yanlış pozitif)</text>
+  <path d="M 660 116 Q 633 136 608 116" fill="none" stroke="#8B1E24" stroke-width="1.6" marker-end="url(#ok3-bordo)"/>
+  <text x="633" y="139" text-anchor="middle" fill="#374151" font-size="8">B&gt;C&gt;A bloke</text>
+
+  <text x="633" y="168" text-anchor="middle" fill="#374151" font-size="8.2">Aktif boşaltıcı yoksa (dolu döngüsü)</text>
+  <text x="633" y="182" text-anchor="middle" fill="#374151" font-size="8.2">Tampon-Düzeyi Kilitlenme bildirilir;</text>
+  <text x="633" y="196" text-anchor="middle" fill="#1F6F54" font-size="8.2" font-weight="600">boş bekleme = darboğaz (0 yanlış pozitif)</text>
 </svg>
 """
 
 
 def svg_verim_ve_cekisme(veriler):
-    """Sekil 4: 5 deneyin Verim (oge/sn) ve Kilit Cekisme Orani (%) yan yana grafikleri."""
+    """Sekil 4: Verim ve Kilit Cekisme / Tampon Doluluk (sade akademik palet)."""
     kisa = ["D1: Düşük", "D2: Yüksek", "D3: Kilitl.", "D4: Darboğaz", "D5: Döngüsel"]
-    renkler = ["#2563EB", "#0F766E", "#DC2626", "#D97706", "#7C3AED"]
+    renkler = ["#1B365D", "#1F6F54", "#8B1E24", "#92400E", "#4B5563"]
 
-    # Sol grafik: Verim (0 .. 950 oge/sn)
-    w, h = 760, 245
+    w, h = 760, 236
     maks_v = max(d["uretim_verim_sn"] for d in veriler) * 1.15
-    if maks_v < 100:
-        maks_v = 100
-
     parcalar = [f'<svg viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">']
-    parcalar.append(f'<rect x="2" y="2" width="{w-4}" height="{h-4}" rx="9" fill="#FFFFFF" stroke="#CBD5E1"/>')
+    parcalar.append(f'<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.8"/>')
 
-    # Sol panel baslik
-    parcalar.append('<text x="195" y="24" text-anchor="middle" fill="#0F2C59" font-size="11.5" font-weight="700">A) Verim / Throughput (Üretim Öğe / sn)</text>')
-    # Yatay eksen cizgileri (sol)
-    sol_x0, sol_y0, sol_w, sol_h = 48, 42, 315, 152
+    parcalar.append('<text x="194" y="22" text-anchor="middle" fill="#111827" font-size="10.8" font-weight="700">(a) Sistem Verimi / Throughput (Üretim Öğe / sn)</text>')
+    sol_x0, sol_y0, sol_w, sol_h = 46, 38, 316, 146
     for tick in [0, 200, 400, 600, 800]:
         y = sol_y0 + sol_h - (tick / maks_v) * sol_h
-        parcalar.append(f'<line x1="{sol_x0}" y1="{y:.1f}" x2="{sol_x0+sol_w}" y2="{y:.1f}" stroke="#E2E8F0" stroke-width="1"/>')
-        parcalar.append(f'<text x="{sol_x0-6}" y="{y+3.5:.1f}" text-anchor="end" fill="#64748B" font-size="8.5">{tick}</text>')
-    parcalar.append(f'<line x1="{sol_x0}" y1="{sol_y0+sol_h}" x2="{sol_x0+sol_w}" y2="{sol_y0+sol_h}" stroke="#475569" stroke-width="1.2"/>')
+        parcalar.append(f'<line x1="{sol_x0}" y1="{y:.1f}" x2="{sol_x0+sol_w}" y2="{y:.1f}" stroke="#E5E7EB" stroke-width="0.9"/>')
+        parcalar.append(f'<text x="{sol_x0-6}" y="{y+3:.1f}" text-anchor="end" fill="#4B5563" font-size="8.3">{tick}</text>')
+    parcalar.append(f'<line x1="{sol_x0}" y1="{sol_y0}" x2="{sol_x0}" y2="{sol_y0+sol_h}" stroke="#374151" stroke-width="1"/>')
+    parcalar.append(f'<line x1="{sol_x0}" y1="{sol_y0+sol_h}" x2="{sol_x0+sol_w}" y2="{sol_y0+sol_h}" stroke="#374151" stroke-width="1"/>')
 
-    bar_w = 40
+    bar_w = 38
     adim = sol_w / 5.0
     for i, d in enumerate(veriler):
         val = d["uretim_verim_sn"]
         bh = max(3.0, (val / maks_v) * sol_h)
         bx = sol_x0 + i * adim + (adim - bar_w) / 2.0
         by = sol_y0 + sol_h - bh
-        parcalar.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w}" height="{bh:.1f}" rx="4" fill="{renkler[i]}"/>')
-        parcalar.append(f'<text x="{bx+bar_w/2:.1f}" y="{by-5:.1f}" text-anchor="middle" fill="#0F172A" font-size="9" font-weight="700">{tr_sayi(val,1)}</text>')
-        parcalar.append(f'<text x="{bx+bar_w/2:.1f}" y="{sol_y0+sol_h+15}" text-anchor="middle" fill="#334155" font-size="8.8" font-weight="600">{kisa[i]}</text>')
+        parcalar.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bar_w}" height="{bh:.1f}" fill="{renkler[i]}"/>')
+        parcalar.append(f'<text x="{bx+bar_w/2:.1f}" y="{by-5:.1f}" text-anchor="middle" fill="#111827" font-size="8.6" font-weight="700">{tr_sayi(val,1)}</text>')
+        parcalar.append(f'<text x="{bx+bar_w/2:.1f}" y="{sol_y0+sol_h+15}" text-anchor="middle" fill="#374151" font-size="8.4">{kisa[i]}</text>')
 
-    # Ayirici dikey cizgi
-    parcalar.append('<line x1="382" y1="18" x2="382" y2="225" stroke="#E2E8F0" stroke-width="1.2"/>')
+    parcalar.append('<line x1="382" y1="16" x2="382" y2="220" stroke="#D1D5DB" stroke-width="0.9"/>')
 
-    # Sag panel: Kilit Cekisme Orani (%) ve Tampon Doluluk (%)
-    parcalar.append('<text x="572" y="24" text-anchor="middle" fill="#0F2C59" font-size="11.5" font-weight="700">B) Kilit Çekişme Oranı (%) ve Tampon Doluluğu (%)</text>')
-    sag_x0, sag_y0, sag_w, sag_h = 424, 42, 315, 152
+    parcalar.append('<text x="572" y="22" text-anchor="middle" fill="#111827" font-size="10.8" font-weight="700">(b) Kilit Çekişme Oranı (%) ve Tampon Doluluğu (%)</text>')
+    sag_x0, sag_y0, sag_w, sag_h = 424, 38, 316, 146
     for tick in [0, 25, 50, 75, 100]:
         y = sag_y0 + sag_h - (tick / 100.0) * sag_h
-        parcalar.append(f'<line x1="{sag_x0}" y1="{y:.1f}" x2="{sag_x0+sag_w}" y2="{y:.1f}" stroke="#E2E8F0" stroke-width="1"/>')
-        parcalar.append(f'<text x="{sag_x0-6}" y="{y+3.5:.1f}" text-anchor="end" fill="#64748B" font-size="8.5">%{tick}</text>')
-    parcalar.append(f'<line x1="{sag_x0}" y1="{sag_y0+sag_h}" x2="{sag_x0+sag_w}" y2="{sag_y0+sag_h}" stroke="#475569" stroke-width="1.2"/>')
+        parcalar.append(f'<line x1="{sag_x0}" y1="{y:.1f}" x2="{sag_x0+sag_w}" y2="{y:.1f}" stroke="#E5E7EB" stroke-width="0.9"/>')
+        parcalar.append(f'<text x="{sag_x0-6}" y="{y+3:.1f}" text-anchor="end" fill="#4B5563" font-size="8.3">%{tick}</text>')
+    parcalar.append(f'<line x1="{sag_x0}" y1="{sag_y0}" x2="{sag_x0}" y2="{sag_y0+sag_h}" stroke="#374151" stroke-width="1"/>')
+    parcalar.append(f'<line x1="{sag_x0}" y1="{sag_y0+sag_h}" x2="{sag_x0+sag_w}" y2="{sag_y0+sag_h}" stroke="#374151" stroke-width="1"/>')
 
     adim2 = sag_w / 5.0
-    bw2 = 19
+    bw2 = 18
     for i, d in enumerate(veriler):
         cx = sag_x0 + i * adim2 + adim2 / 2.0
         v_cek = d["cekisme_orani_yuzde"]
         v_dol = d["ort_tampon_doluluk_yuzde"]
         h_cek = max(2.5, (v_cek / 100.0) * sag_h)
         h_dol = max(2.5, (v_dol / 100.0) * sag_h)
-        parcalar.append(f'<rect x="{cx-bw2-1.5:.1f}" y="{sag_y0+sag_h-h_cek:.1f}" width="{bw2}" height="{h_cek:.1f}" rx="3" fill="#DC2626"/>')
-        parcalar.append(f'<rect x="{cx+1.5:.1f}" y="{sag_y0+sag_h-h_dol:.1f}" width="{bw2}" height="{h_dol:.1f}" rx="3" fill="#1D5B79"/>')
-        parcalar.append(f'<text x="{cx-bw2/2-1.5:.1f}" y="{sag_y0+sag_h-h_cek-4:.1f}" text-anchor="middle" fill="#991B1B" font-size="7.8" font-weight="700">{tr_sayi(v_cek,1)}</text>')
-        parcalar.append(f'<text x="{cx+bw2/2+1.5:.1f}" y="{sag_y0+sag_h-h_dol-4:.1f}" text-anchor="middle" fill="#0F2C59" font-size="7.8" font-weight="700">{tr_sayi(v_dol,1)}</text>')
-        parcalar.append(f'<text x="{cx:.1f}" y="{sag_y0+sag_h+15}" text-anchor="middle" fill="#334155" font-size="8.8" font-weight="600">{kisa[i]}</text>')
+        parcalar.append(f'<rect x="{cx-bw2-1.5:.1f}" y="{sag_y0+sag_h-h_cek:.1f}" width="{bw2}" height="{h_cek:.1f}" fill="#8B1E24"/>')
+        parcalar.append(f'<rect x="{cx+1.5:.1f}" y="{sag_y0+sag_h-h_dol:.1f}" width="{bw2}" height="{h_dol:.1f}" fill="#1B365D"/>')
+        parcalar.append(f'<text x="{cx-bw2/2-1.5:.1f}" y="{sag_y0+sag_h-h_cek-4:.1f}" text-anchor="middle" fill="#8B1E24" font-size="7.6" font-weight="700">{tr_sayi(v_cek,1)}</text>')
+        parcalar.append(f'<text x="{cx+bw2/2+1.5:.1f}" y="{sag_y0+sag_h-h_dol-4:.1f}" text-anchor="middle" fill="#1B365D" font-size="7.6" font-weight="700">{tr_sayi(v_dol,1)}</text>')
+        parcalar.append(f'<text x="{cx:.1f}" y="{sag_y0+sag_h+15}" text-anchor="middle" fill="#374151" font-size="8.4">{kisa[i]}</text>')
 
-    # Lejant
-    parcalar.append('<rect x="468" y="218" width="10" height="10" rx="2" fill="#DC2626"/>')
-    parcalar.append('<text x="483" y="227" fill="#334155" font-size="8.8">Kilit Çekişmesi (%)</text>')
-    parcalar.append('<rect x="598" y="218" width="10" height="10" rx="2" fill="#1D5B79"/>')
-    parcalar.append('<text x="613" y="227" fill="#334155" font-size="8.8">Ort. Tampon Doluluğu (%)</text>')
+    parcalar.append('<rect x="468" y="210" width="9" height="9" fill="#8B1E24"/>')
+    parcalar.append('<text x="482" y="218" fill="#374151" font-size="8.4">Kilit Çekişmesi (%)</text>')
+    parcalar.append('<rect x="596" y="210" width="9" height="9" fill="#1B365D"/>')
+    parcalar.append('<text x="610" y="218" fill="#374151" font-size="8.4">Ort. Tampon Doluluğu (%)</text>')
     parcalar.append('</svg>')
     return "\n".join(parcalar)
 
 
 def svg_bekleme_ve_bloke(veriler):
-    """Sekil 5: Ortalama & p95 Bekleme Sureleri (ms) + Is Parcacigi Bloke Orani (%)."""
+    """Sekil 5: Bekleme Sureleri (ms) ve Bloke Orani (%) + CPU."""
     kisa = ["D1: Düşük", "D2: Yüksek", "D3: Kilitl.", "D4: Darboğaz", "D5: Döngüsel"]
-    w, h = 760, 245
+    w, h = 760, 238
 
     parcalar = [f'<svg viewBox="0 0 {w} {h}" width="100%" xmlns="http://www.w3.org/2000/svg">']
-    parcalar.append(f'<rect x="2" y="2" width="{w-4}" height="{h-4}" rx="9" fill="#FFFFFF" stroke="#CBD5E1"/>')
+    parcalar.append(f'<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.8"/>')
 
-    # Sol: Ortalama ve p95 Bekleme (ms) — lineer eksen 0..800 ms
-    parcalar.append('<text x="195" y="24" text-anchor="middle" fill="#0F2C59" font-size="11.5" font-weight="700">A) Ortalama ve p95 Bekleme Süresi (ms)</text>')
-    sx0, sy0, sw, sh = 48, 42, 315, 150
+    parcalar.append('<text x="194" y="22" text-anchor="middle" fill="#111827" font-size="10.8" font-weight="700">(a) Ortalama ve p95 Bekleme Süresi (ms)</text>')
+    sx0, sy0, sw, sh = 46, 38, 316, 144
     maks_ms = max(d["p95_bekleme_ms"] for d in veriler) * 1.12
     for tick in [0, 200, 400, 600, 800]:
         if tick > maks_ms:
             continue
         y = sy0 + sh - (tick / maks_ms) * sh
-        parcalar.append(f'<line x1="{sx0}" y1="{y:.1f}" x2="{sx0+sw}" y2="{y:.1f}" stroke="#E2E8F0" stroke-width="1"/>')
-        parcalar.append(f'<text x="{sx0-6}" y="{y+3.5:.1f}" text-anchor="end" fill="#64748B" font-size="8.5">{tick}</text>')
-    parcalar.append(f'<line x1="{sx0}" y1="{sy0+sh}" x2="{sx0+sw}" y2="{sy0+sh}" stroke="#475569" stroke-width="1.2"/>')
+        parcalar.append(f'<line x1="{sx0}" y1="{y:.1f}" x2="{sx0+sw}" y2="{y:.1f}" stroke="#E5E7EB" stroke-width="0.9"/>')
+        parcalar.append(f'<text x="{sx0-6}" y="{y+3:.1f}" text-anchor="end" fill="#4B5563" font-size="8.3">{tick}</text>')
+    parcalar.append(f'<line x1="{sx0}" y1="{sy0}" x2="{sx0}" y2="{sy0+sh}" stroke="#374151" stroke-width="1"/>')
+    parcalar.append(f'<line x1="{sx0}" y1="{sy0+sh}" x2="{sx0+sw}" y2="{sy0+sh}" stroke="#374151" stroke-width="1"/>')
 
     adim = sw / 5.0
-    bw = 19
+    bw = 18
     for i, d in enumerate(veriler):
         cx = sx0 + i * adim + adim / 2.0
         v_ort = d["ort_bekleme_ms"]
         v_p95 = d["p95_bekleme_ms"]
         h_ort = max(2.5, (v_ort / maks_ms) * sh)
         h_p95 = max(2.5, (v_p95 / maks_ms) * sh)
-        parcalar.append(f'<rect x="{cx-bw-1.5:.1f}" y="{sy0+sh-h_ort:.1f}" width="{bw}" height="{h_ort:.1f}" rx="3" fill="#2563EB"/>')
-        parcalar.append(f'<rect x="{cx+1.5:.1f}" y="{sy0+sh-h_p95:.1f}" width="{bw}" height="{h_p95:.1f}" rx="3" fill="#F59E0B"/>')
+        parcalar.append(f'<rect x="{cx-bw-1.5:.1f}" y="{sy0+sh-h_ort:.1f}" width="{bw}" height="{h_ort:.1f}" fill="#1B365D"/>')
+        parcalar.append(f'<rect x="{cx+1.5:.1f}" y="{sy0+sh-h_p95:.1f}" width="{bw}" height="{h_p95:.1f}" fill="#B45309"/>')
         lbl_ort = tr_sayi(v_ort, 1) if v_ort >= 1 else tr_sayi(v_ort, 2)
         lbl_p95 = tr_sayi(v_p95, 0) if v_p95 >= 10 else tr_sayi(v_p95, 1)
-        parcalar.append(f'<text x="{cx-bw/2-1.5:.1f}" y="{sy0+sh-h_ort-4:.1f}" text-anchor="middle" fill="#1E3A8A" font-size="7.6" font-weight="700">{lbl_ort}</text>')
-        parcalar.append(f'<text x="{cx+bw/2+1.5:.1f}" y="{sy0+sh-h_p95-4:.1f}" text-anchor="middle" fill="#92400E" font-size="7.6" font-weight="700">{lbl_p95}</text>')
-        parcalar.append(f'<text x="{cx:.1f}" y="{sy0+sh+15}" text-anchor="middle" fill="#334155" font-size="8.8" font-weight="600">{kisa[i]}</text>')
+        parcalar.append(f'<text x="{cx-bw/2-1.5:.1f}" y="{sy0+sh-h_ort-4:.1f}" text-anchor="middle" fill="#1B365D" font-size="7.5" font-weight="700">{lbl_ort}</text>')
+        parcalar.append(f'<text x="{cx+bw/2+1.5:.1f}" y="{sy0+sh-h_p95-4:.1f}" text-anchor="middle" fill="#92400E" font-size="7.5" font-weight="700">{lbl_p95}</text>')
+        parcalar.append(f'<text x="{cx:.1f}" y="{sy0+sh+15}" text-anchor="middle" fill="#374151" font-size="8.4">{kisa[i]}</text>')
 
-    parcalar.append('<rect x="82" y="218" width="10" height="10" rx="2" fill="#2563EB"/>')
-    parcalar.append('<text x="97" y="227" fill="#334155" font-size="8.8">Ortalama Bekleme (ms)</text>')
-    parcalar.append('<rect x="228" y="218" width="10" height="10" rx="2" fill="#F59E0B"/>')
-    parcalar.append('<text x="243" y="227" fill="#334155" font-size="8.8">p95 Bekleme (ms)</text>')
+    parcalar.append('<rect x="82" y="210" width="9" height="9" fill="#1B365D"/>')
+    parcalar.append('<text x="96" y="218" fill="#374151" font-size="8.4">Ortalama Bekleme (ms)</text>')
+    parcalar.append('<rect x="226" y="210" width="9" height="9" fill="#B45309"/>')
+    parcalar.append('<text x="240" y="218" fill="#374151" font-size="8.4">p95 Bekleme (ms)</text>')
 
-    parcalar.append('<line x1="382" y1="18" x2="382" y2="225" stroke="#E2E8F0" stroke-width="1.2"/>')
+    parcalar.append('<line x1="382" y1="16" x2="382" y2="220" stroke="#D1D5DB" stroke-width="0.9"/>')
 
-    # Sag: Bloke Olma Orani (%) + CPU (%)
-    parcalar.append('<text x="572" y="24" text-anchor="middle" fill="#0F2C59" font-size="11.5" font-weight="700">B) İş Parçacığı Bloke Oranı (%) ve CPU Kullanımı</text>')
-    rx0, ry0, rw, rh = 424, 42, 315, 150
+    parcalar.append('<text x="572" y="22" text-anchor="middle" fill="#111827" font-size="10.8" font-weight="700">(b) İş Parçacığı Bloke Oranı (%) ve CPU Kullanımı</text>')
+    rx0, ry0, rw, rh = 424, 38, 316, 144
     for tick in [0, 25, 50, 75, 100]:
         y = ry0 + rh - (tick / 100.0) * rh
-        parcalar.append(f'<line x1="{rx0}" y1="{y:.1f}" x2="{rx0+rw}" y2="{y:.1f}" stroke="#E2E8F0" stroke-width="1"/>')
-        parcalar.append(f'<text x="{rx0-6}" y="{y+3.5:.1f}" text-anchor="end" fill="#64748B" font-size="8.5">%{tick}</text>')
-    parcalar.append(f'<line x1="{rx0}" y1="{ry0+rh}" x2="{rx0+rw}" y2="{ry0+rh}" stroke="#475569" stroke-width="1.2"/>')
+        parcalar.append(f'<line x1="{rx0}" y1="{y:.1f}" x2="{rx0+rw}" y2="{y:.1f}" stroke="#E5E7EB" stroke-width="0.9"/>')
+        parcalar.append(f'<text x="{rx0-6}" y="{y+3:.1f}" text-anchor="end" fill="#4B5563" font-size="8.3">%{tick}</text>')
+    parcalar.append(f'<line x1="{rx0}" y1="{ry0}" x2="{rx0}" y2="{ry0+rh}" stroke="#374151" stroke-width="1"/>')
+    parcalar.append(f'<line x1="{rx0}" y1="{ry0+rh}" x2="{rx0+rw}" y2="{ry0+rh}" stroke="#374151" stroke-width="1"/>')
 
-    renk_blk = ["#10B981", "#059669", "#DC2626", "#D97706", "#7C3AED"]
+    renk_blk = ["#1F6F54", "#1F6F54", "#8B1E24", "#B45309", "#4B5563"]
     adim2 = rw / 5.0
-    bw2 = 38
+    bw2 = 36
     for i, d in enumerate(veriler):
         val = d["bloke_orani_yuzde"]
         bh = max(3.0, (val / 100.0) * rh)
         bx = rx0 + i * adim2 + (adim2 - bw2) / 2.0
         by = ry0 + rh - bh
-        parcalar.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw2}" height="{bh:.1f}" rx="4" fill="{renk_blk[i]}"/>')
+        parcalar.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{bw2}" height="{bh:.1f}" fill="{renk_blk[i]}"/>')
         lbl_blk = tr_sayi(val, 2) if val < 1.0 else tr_sayi(val, 1)
-        parcalar.append(f'<text x="{bx+bw2/2:.1f}" y="{by-5:.1f}" text-anchor="middle" fill="#0F172A" font-size="8.6" font-weight="700">%{lbl_blk}</text>')
-        parcalar.append(f'<text x="{bx+bw2/2:.1f}" y="{ry0+rh+15}" text-anchor="middle" fill="#334155" font-size="8.8" font-weight="600">{kisa[i]}</text>')
-        parcalar.append(f'<text x="{bx+bw2/2:.1f}" y="{ry0+rh+28}" text-anchor="middle" fill="#64748B" font-size="7.8">CPU %{tr_sayi(d["cpu_yuzde"],2)}</text>')
+        parcalar.append(f'<text x="{bx+bw2/2:.1f}" y="{by-5:.1f}" text-anchor="middle" fill="#111827" font-size="8.4" font-weight="700">%{lbl_blk}</text>')
+        parcalar.append(f'<text x="{bx+bw2/2:.1f}" y="{ry0+rh+15}" text-anchor="middle" fill="#374151" font-size="8.4">{kisa[i]}</text>')
+        parcalar.append(f'<text x="{bx+bw2/2:.1f}" y="{ry0+rh+28}" text-anchor="middle" fill="#6B7280" font-size="7.6">CPU %{tr_sayi(d["cpu_yuzde"],2)}</text>')
 
     parcalar.append('</svg>')
     return "\n".join(parcalar)
 
 
 def svg_deney5_akis_ve_deney3_kurban():
-    """Sekil 6: Solda Deney 3 kurban adalet dagilimi, sagda Deney 5 dongusel akis korunumu."""
+    """Sekil 6: Deney 3 kurban adaleti ve Deney 5 akis korunumu."""
     return """
-<svg viewBox="0 0 760 220" width="100%" xmlns="http://www.w3.org/2000/svg" role="img">
+<svg viewBox="0 0 760 212" width="100%" xmlns="http://www.w3.org/2000/svg" role="img">
   <defs>
     <marker id="ok6" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1D5B79"/>
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1B365D"/>
     </marker>
   </defs>
-  <rect x="2" y="2" width="756" height="216" rx="9" fill="#FFFFFF" stroke="#CBD5E1"/>
+  <rect x="1" y="1" width="758" height="210" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="0.8"/>
 
-  <!-- Sol: Deney 3 Dönen Kurban Adaleti -->
-  <text x="188" y="24" text-anchor="middle" fill="#0F2C59" font-size="11.2" font-weight="700">A) Deney 3 Kurban Seçimi Adaleti (2.409 Kurtarma)</text>
-  <line x1="56" y1="168" x2="342" y2="168" stroke="#475569" stroke-width="1.2"/>
-  <line x1="56" y1="48" x2="342" y2="48" stroke="#E2E8F0" stroke-width="1"/>
-  <line x1="56" y1="88" x2="342" y2="88" stroke="#E2E8F0" stroke-width="1"/>
-  <line x1="56" y1="128" x2="342" y2="128" stroke="#E2E8F0" stroke-width="1"/>
-  <text x="50" y="51" text-anchor="end" fill="#64748B" font-size="8.5">750</text>
-  <text x="50" y="91" text-anchor="end" fill="#64748B" font-size="8.5">500</text>
-  <text x="50" y="131" text-anchor="end" fill="#64748B" font-size="8.5">250</text>
-  <text x="50" y="171" text-anchor="end" fill="#64748B" font-size="8.5">0</text>
+  <text x="188" y="22" text-anchor="middle" fill="#111827" font-size="10.6" font-weight="700">(a) Deney 3 Kurban Seçimi Adaleti (2.409 Kurtarma)</text>
+  <line x1="56" y1="162" x2="344" y2="162" stroke="#374151" stroke-width="1"/>
+  <line x1="56" y1="42" x2="56" y2="162" stroke="#374151" stroke-width="1"/>
+  <line x1="56" y1="42" x2="344" y2="42" stroke="#E5E7EB" stroke-width="0.9"/>
+  <line x1="56" y1="82" x2="344" y2="82" stroke="#E5E7EB" stroke-width="0.9"/>
+  <line x1="56" y1="122" x2="344" y2="122" stroke="#E5E7EB" stroke-width="0.9"/>
+  <text x="50" y="45" text-anchor="end" fill="#4B5563" font-size="8.2">750</text>
+  <text x="50" y="85" text-anchor="end" fill="#4B5563" font-size="8.2">500</text>
+  <text x="50" y="125" text-anchor="end" fill="#4B5563" font-size="8.2">250</text>
+  <text x="50" y="165" text-anchor="end" fill="#4B5563" font-size="8.2">0</text>
 
-  <!-- Ideal ortalama cizgisi (cubuklarin arkasinda, etiketlerle cakismaz) -->
-  <line x1="56" y1="71.6" x2="342" y2="71.6" stroke="#64748B" stroke-width="1.1" stroke-dasharray="4 3"/>
+  <line x1="56" y1="65.6" x2="344" y2="65.6" stroke="#6B7280" stroke-width="1.1" stroke-dasharray="4 3"/>
 
-  <!-- 614, 596, 625, 574 -->
-  <rect x="76"  y="69.8" width="44" height="98.2" rx="4" fill="#DC2626"/>
-  <text x="98"  y="62" text-anchor="middle" fill="#7F1D1D" font-size="9" font-weight="700">614</text>
-  <text x="98"  y="183" text-anchor="middle" fill="#334155" font-size="9" font-weight="600">C1 (A→B)</text>
+  <rect x="76"  y="63.8" width="44" height="98.2" fill="#8B1E24"/>
+  <text x="98"  y="56" text-anchor="middle" fill="#111827" font-size="8.6" font-weight="700">614</text>
+  <text x="98"  y="177" text-anchor="middle" fill="#374151" font-size="8.5">C1 (A→B)</text>
 
-  <rect x="144" y="72.6" width="44" height="95.4" rx="4" fill="#EF4444"/>
-  <text x="166" y="65" text-anchor="middle" fill="#7F1D1D" font-size="9" font-weight="700">596</text>
-  <text x="166" y="183" text-anchor="middle" fill="#334155" font-size="9" font-weight="600">C2 (A→B)</text>
+  <rect x="144" y="66.6" width="44" height="95.4" fill="#A43A40"/>
+  <text x="166" y="59" text-anchor="middle" fill="#111827" font-size="8.6" font-weight="700">596</text>
+  <text x="166" y="177" text-anchor="middle" fill="#374151" font-size="8.5">C2 (A→B)</text>
 
-  <rect x="212" y="68.0" width="44" height="100.0" rx="4" fill="#1D5B79"/>
-  <text x="234" y="60" text-anchor="middle" fill="#0F2C59" font-size="9" font-weight="700">625</text>
-  <text x="234" y="183" text-anchor="middle" fill="#334155" font-size="9" font-weight="600">C3 (B→A)</text>
+  <rect x="212" y="62.0" width="44" height="100.0" fill="#1B365D"/>
+  <text x="234" y="54" text-anchor="middle" fill="#111827" font-size="8.6" font-weight="700">625</text>
+  <text x="234" y="177" text-anchor="middle" fill="#374151" font-size="8.5">C3 (B→A)</text>
 
-  <rect x="280" y="76.2" width="44" height="91.8" rx="4" fill="#2563EB"/>
-  <text x="302" y="67" text-anchor="middle" fill="#1E3A8A" font-size="9" font-weight="700">574</text>
-  <text x="302" y="183" text-anchor="middle" fill="#334155" font-size="9" font-weight="600">C4 (B→A)</text>
+  <rect x="280" y="70.2" width="44" height="91.8" fill="#365985"/>
+  <text x="302" y="61" text-anchor="middle" fill="#111827" font-size="8.6" font-weight="700">574</text>
+  <text x="302" y="177" text-anchor="middle" fill="#374151" font-size="8.5">C4 (B→A)</text>
 
-  <text x="198" y="203" text-anchor="middle" fill="#475569" font-size="8.6">İdeal ortalama: 602,3 (±%4,6 sapma — açlık gözlenmedi)</text>
+  <text x="198" y="196" text-anchor="middle" fill="#4B5563" font-size="8.2">İdeal ortalama: 602,3 (±%4,6 sapma — açlık gözlenmedi)</text>
 
-  <line x1="376" y1="18" x2="376" y2="205" stroke="#E2E8F0" stroke-width="1.2"/>
+  <line x1="378" y1="16" x2="378" y2="198" stroke="#D1D5DB" stroke-width="0.9"/>
 
-  <!-- Sag: Deney 5 Akis Korunumu Diyagrami -->
-  <text x="566" y="24" text-anchor="middle" fill="#0F2C59" font-size="11.2" font-weight="700">B) Deney 5 Döngüsel Akış Korunumu (60 sn)</text>
+  <text x="568" y="22" text-anchor="middle" fill="#111827" font-size="10.6" font-weight="700">(b) Deney 5 Döngüsel Akış Korunumu (60 sn)</text>
 
-  <rect x="394" y="88" width="76" height="44" rx="6" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.3"/>
-  <text x="432" y="106" text-anchor="middle" fill="#1E3A8A" font-size="9.5" font-weight="700">P1, P2</text>
-  <text x="432" y="120" text-anchor="middle" fill="#1E40AF" font-size="8.5">905 giriş</text>
+  <rect x="396" y="84" width="76" height="42" rx="3" fill="#EEF2F7" stroke="#1B365D" stroke-width="1.2"/>
+  <text x="434" y="102" text-anchor="middle" fill="#1B365D" font-size="9.2" font-weight="700">P1, P2</text>
+  <text x="434" y="116" text-anchor="middle" fill="#374151" font-size="8.2">905 giriş</text>
 
-  <rect x="508" y="84" width="84" height="52" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1.5"/>
-  <text x="550" y="104" text-anchor="middle" fill="#92400E" font-size="10.5" font-weight="700">Tampon A[5]</text>
-  <text x="550" y="120" text-anchor="middle" fill="#78350F" font-size="8.5">1.820 öğe (2,01×)</text>
+  <rect x="510" y="80" width="84" height="50" rx="3" fill="#FEF9EB" stroke="#92400E" stroke-width="1.3"/>
+  <text x="552" y="100" text-anchor="middle" fill="#78350F" font-size="9.8" font-weight="700">Tampon A[5]</text>
+  <text x="552" y="115" text-anchor="middle" fill="#92400E" font-size="8.2">1.820 öğe (2,01×)</text>
 
-  <rect x="656" y="88" width="84" height="44" rx="6" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.3"/>
-  <text x="698" y="106" text-anchor="middle" fill="#14532D" font-size="9.5" font-weight="700">C9, C10</text>
-  <text x="698" y="120" text-anchor="middle" fill="#166534" font-size="8.5">904 çıkış</text>
+  <rect x="656" y="84" width="84" height="42" rx="3" fill="#EDF7F2" stroke="#1F6F54" stroke-width="1.2"/>
+  <text x="698" y="102" text-anchor="middle" fill="#14532D" font-size="9.2" font-weight="700">C9, C10</text>
+  <text x="698" y="116" text-anchor="middle" fill="#1F6F54" font-size="8.2">904 çıkış</text>
 
-  <rect x="508" y="160" width="84" height="40" rx="6" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
-  <text x="550" y="177" text-anchor="middle" fill="#4C1D95" font-size="10" font-weight="700">Tampon B[5]</text>
-  <text x="550" y="191" text-anchor="middle" fill="#5B21B6" font-size="8.5">915 döngü</text>
+  <rect x="510" y="154" width="84" height="38" rx="3" fill="#F3F4F6" stroke="#374151" stroke-width="1.3"/>
+  <text x="552" y="170" text-anchor="middle" fill="#111827" font-size="9.5" font-weight="700">Tampon B[5]</text>
+  <text x="552" y="184" text-anchor="middle" fill="#4B5563" font-size="8.2">915 döngü</text>
 
-  <line x1="470" y1="110" x2="506" y2="110" stroke="#1D5B79" stroke-width="1.8" marker-end="url(#ok6)"/>
-  <line x1="592" y1="110" x2="654" y2="110" stroke="#1D5B79" stroke-width="1.8" marker-end="url(#ok6)"/>
-  <path d="M 530 136 L 530 158" stroke="#7C3AED" stroke-width="1.8" marker-end="url(#ok6)"/>
-  <text x="486" y="152" text-anchor="middle" fill="#5B21B6" font-size="8.2" font-weight="600">C1,C2 (915)</text>
-  <path d="M 570 160 L 570 138" stroke="#7C3AED" stroke-width="1.8" marker-end="url(#ok6)"/>
-  <text x="634" y="152" text-anchor="middle" fill="#5B21B6" font-size="8.2" font-weight="600">C3..C8 (915)</text>
+  <line x1="472" y1="105" x2="508" y2="105" stroke="#1B365D" stroke-width="1.5" marker-end="url(#ok6)"/>
+  <line x1="594" y1="105" x2="654" y2="105" stroke="#1B365D" stroke-width="1.5" marker-end="url(#ok6)"/>
+  <line x1="532" y1="130" x2="532" y2="152" stroke="#374151" stroke-width="1.5" marker-end="url(#ok6)"/>
+  <text x="488" y="146" text-anchor="middle" fill="#374151" font-size="8">C1, C2 (915)</text>
+  <line x1="572" y1="154" x2="572" y2="132" stroke="#374151" stroke-width="1.5" marker-end="url(#ok6)"/>
+  <text x="634" y="146" text-anchor="middle" fill="#374151" font-size="8">C3..C8 (915)</text>
 
-  <text x="566" y="64" text-anchor="middle" fill="#0F766E" font-size="8.8" font-weight="600">Teorik geometrik seri 1 + 1/2 + 1/4 + ... = 2,00× | Ölçülen: 2,011×</text>
+  <text x="568" y="60" text-anchor="middle" fill="#1F6F54" font-size="8.4" font-weight="600">Teorik geometrik seri 1 + 1/2 + 1/4 + ... = 2,00× | Ölçülen: 2,011×</text>
 </svg>
 """
 
@@ -543,7 +526,7 @@ def html_olustur(veriler, uyeler):
     olcek = d2["uretim_verim_sn"] / d1["uretim_verim_sn"]
 
     uye_satirlari = "\n".join(
-        f"<tr><td>{i+1}</td><td>{html.escape(u)}</td></tr>"
+        f"<tr><td style='width:38px; text-align:center;'>{i+1}</td><td>{html.escape(u)}</td></tr>"
         for i, u in enumerate(uyeler)
     )
 
@@ -578,309 +561,264 @@ def html_olustur(veriler, uyeler):
 <style>
   @page {{
     size: A4;
-    margin: 16.5mm 16mm 16.5mm 16mm;
+    margin: 18mm 18mm 18mm 18mm;
     @top-left {{
-      content: "Sakarya Üniversitesi • Bilgisayar Mühendisliği Bölümü";
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 8.2pt;
-      color: #64748B;
-      border-bottom: 0.6pt solid #CBD5E1;
+      content: "Sakarya Üniversitesi — Bilgisayar Mühendisliği Bölümü";
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 8pt;
+      font-style: italic;
+      color: #4B5563;
+      border-bottom: 0.5pt solid #9CA3AF;
       padding-bottom: 3pt;
-      margin-bottom: 6pt;
     }}
     @top-right {{
       content: "2026–2027 Güz • İşletim Sistemleri Projesi";
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 8.2pt;
-      color: #64748B;
-      border-bottom: 0.6pt solid #CBD5E1;
-      padding-bottom: 3pt;
-      margin-bottom: 6pt;
-    }}
-    @bottom-left {{
-      content: "Çoklu İş Parçacıklı Üretici–Tüketici ve Çift Katmanlı Kilitlenme Analiz Sistemi";
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-family: Georgia, "Times New Roman", serif;
       font-size: 8pt;
-      color: #64748B;
+      font-style: italic;
+      color: #4B5563;
+      border-bottom: 0.5pt solid #9CA3AF;
+      padding-bottom: 3pt;
     }}
-    @bottom-right {{
-      content: "Sayfa " counter(page) " / " counter(pages);
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      font-size: 8.2pt;
-      font-weight: 600;
-      color: #0F2C59;
+    @bottom-center {{
+      content: "— " counter(page) " —";
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 8.8pt;
+      color: #1F2937;
     }}
   }}
   @page :first {{
-    margin: 0;
+    margin: 22mm 22mm 22mm 22mm;
     @top-left {{ content: none; }}
     @top-right {{ content: none; }}
-    @bottom-left {{ content: none; }}
-    @bottom-right {{ content: none; }}
+    @bottom-center {{ content: none; }}
   }}
 
   * {{ box-sizing: border-box; }}
   body {{
-    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
-    font-size: 9.25pt;
-    line-height: 1.46;
-    color: #1E293B;
+    font-family: Georgia, "Times New Roman", Times, serif;
+    font-size: 9.6pt;
+    line-height: 1.48;
+    color: #111827;
     margin: 0;
     padding: 0;
   }}
 
-  /* Kapak Sayfasi */
+  /* Klasik Akademik Beyaz Kapak Sayfasi (LaTeX / IEEE stili) */
   .kapak {{
-    width: 210mm;
-    height: 297mm;
-    position: relative;
-    background: linear-gradient(155deg, #0F2C59 0%, #163A70 52%, #1D5B79 100%);
-    color: #FFFFFF;
-    padding: 28mm 22mm 24mm 22mm;
+    min-height: 248mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     page-break-after: always;
   }}
-  .kapak-serit {{
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 11mm;
-    background: #F59E0B;
-  }}
-  .kapak-ust {{
-    border-left: 3px solid #F59E0B;
-    padding-left: 14px;
+  .kapak-kurum {{
+    text-align: center;
+    border-top: 2.2pt solid #1B365D;
+    border-bottom: 0.8pt solid #1B365D;
+    padding: 14px 0 12px 0;
   }}
   .kapak-uni {{
-    font-size: 13pt;
+    font-size: 15pt;
     font-weight: 700;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-    color: #FDE68A;
+    letter-spacing: 1.2px;
+    color: #1B365D;
   }}
-  .kapak-bolum {{
+  .kapak-fak {{
     font-size: 11pt;
-    color: #E2E8F0;
+    color: #374151;
     margin-top: 4px;
   }}
-  .kapak-ders {{
-    margin-top: 10px;
-    display: inline-block;
-    background: rgba(255,255,255,0.12);
-    border: 1px solid rgba(255,255,255,0.25);
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 9.5pt;
-    color: #F8FAFC;
-  }}
-  .kapak-orta {{
-    margin-top: 10mm;
-  }}
-  .kapak-etiket {{
+  .kapak-donem {{
     font-size: 10pt;
+    color: #4B5563;
+    margin-top: 6px;
+    font-style: italic;
+  }}
+  .kapak-merkez {{
+    text-align: center;
+    padding: 22px 10px;
+  }}
+  .kapak-tur {{
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font-size: 9pt;
+    letter-spacing: 2.2px;
     text-transform: uppercase;
-    letter-spacing: 2px;
-    color: #93C5FD;
+    color: #8B1E24;
     font-weight: 700;
+    margin-bottom: 12px;
   }}
   .kapak-baslik {{
-    font-size: 25pt;
-    line-height: 1.22;
-    font-weight: 800;
-    margin: 12px 0 16px 0;
-    color: #FFFFFF;
-  }}
-  .kapak-altbaslik {{
-    font-size: 11.5pt;
-    line-height: 1.55;
-    color: #DBEAFE;
+    font-size: 20.5pt;
+    line-height: 1.28;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 auto 14px auto;
     max-width: 155mm;
   }}
-  .kapak-ozet-kartlar {{
-    display: flex;
-    gap: 12px;
-    margin-top: 14mm;
+  .kapak-cizgi {{
+    width: 65mm;
+    height: 1.5pt;
+    background: #1B365D;
+    margin: 0 auto 16px auto;
   }}
-  .kart {{
-    flex: 1;
-    background: rgba(255,255,255,0.09);
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 8px;
-    padding: 11px 12px;
+  .kapak-ozet {{
+    font-size: 9.6pt;
+    line-height: 1.55;
+    color: #374151;
+    text-align: justify;
+    margin: 0 auto;
+    max-width: 150mm;
+    border-top: 0.6pt solid #D1D5DB;
+    border-bottom: 0.6pt solid #D1D5DB;
+    padding: 12px 6px;
   }}
-  .kart-deger {{
-    font-size: 15pt;
-    font-weight: 800;
-    color: #FDE68A;
-  }}
-  .kart-ad {{
-    font-size: 8.5pt;
-    color: #E2E8F0;
-    margin-top: 2px;
+  .kapak-ozet-baslik {{
+    text-align: center;
+    font-weight: 700;
+    font-size: 9.8pt;
+    color: #1B365D;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
   }}
   .kapak-alt {{
-    background: rgba(15, 23, 42, 0.35);
-    border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 10px;
-    padding: 14px 18px;
+    margin-top: 10mm;
   }}
-  .kapak-alt h3 {{
-    margin: 0 0 8px 0;
-    font-size: 9.5pt;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #FDE68A;
-    border: none;
-    padding: 0;
-  }}
-  .kapak-tablo {{
+  table.kapak-bilgi {{
     width: 100%;
     border-collapse: collapse;
-    font-size: 9.5pt;
+    font-size: 9.6pt;
+    margin-bottom: 14px;
   }}
-  .kapak-tablo th, .kapak-tablo td {{
+  table.kapak-bilgi th {{
     text-align: left;
-    padding: 5px 8px;
-    border-bottom: 1px solid rgba(255,255,255,0.12);
-    color: #F8FAFC;
+    border-top: 1.4pt solid #1B365D;
+    border-bottom: 0.7pt solid #1B365D;
+    padding: 6px 8px;
+    color: #1B365D;
+    font-size: 9.2pt;
   }}
-  .kapak-meta {{
+  table.kapak-bilgi td {{
+    padding: 6px 8px;
+    border-bottom: 0.5pt solid #D1D5DB;
+    color: #111827;
+  }}
+  .kapak-alt-not {{
     display: flex;
     justify-content: space-between;
-    margin-top: 10px;
-    font-size: 8.8pt;
-    color: #CBD5E1;
+    font-size: 9pt;
+    color: #374151;
+    border-top: 1.4pt solid #1B365D;
+    padding-top: 8px;
   }}
 
-  /* Icerik Basliklari */
+  /* Bolum Basliklari (Klasik Numarali Akademik Stil) */
   h1 {{
-    font-size: 13.8pt;
-    color: #0F2C59;
-    border-bottom: 1.8px solid #0F2C59;
-    padding-bottom: 3px;
-    margin: 12px 0 7px 0;
+    font-size: 13pt;
+    color: #1B365D;
+    border-bottom: 1pt solid #1B365D;
+    padding-bottom: 2.5px;
+    margin: 13px 0 7px 0;
     page-break-after: avoid;
-  }}
-  h1 .no {{
-    display: inline-block;
-    background: #0F2C59;
-    color: #FFFFFF;
-    font-size: 9.8pt;
-    padding: 1px 7px;
-    border-radius: 4px;
-    margin-right: 7px;
-    vertical-align: 1px;
+    text-transform: none;
   }}
   h2 {{
     font-size: 10.6pt;
-    color: #1D5B79;
+    color: #1F2937;
     margin: 9px 0 4px 0;
     page-break-after: avoid;
   }}
   p {{
-    margin: 0 0 6px 0;
+    margin: 0 0 6.5px 0;
     text-align: justify;
   }}
   ul, ol {{
-    margin: 3px 0 6.5px 0;
-    padding-left: 17px;
+    margin: 3px 0 7px 0;
+    padding-left: 18px;
   }}
   li {{
-    margin-bottom: 2.8px;
-  }}
-
-  /* Bilgi kutulari */
-  .kutu {{
-    background: #F8FAFC;
-    border-left: 3.5px solid #1D5B79;
-    border-top: 0.7pt solid #E2E8F0;
-    border-right: 0.7pt solid #E2E8F0;
-    border-bottom: 0.7pt solid #E2E8F0;
-    border-radius: 0 6px 6px 0;
-    padding: 8px 12px;
-    margin: 9px 0 11px 0;
-    page-break-inside: avoid;
-  }}
-  .kutu-uyari {{
-    background: #FEF2F2;
-    border-left-color: #DC2626;
-    border-color: #FECACA;
-    border-left-width: 3.5px;
-  }}
-  .kutu-baslik {{
-    font-weight: 700;
-    color: #0F2C59;
     margin-bottom: 3px;
-    font-size: 9.5pt;
-  }}
-  .kutu-uyari .kutu-baslik {{
-    color: #991B1B;
+    text-align: justify;
   }}
 
-  /* Tablolar */
-  table.veri {{
+  /* LaTeX booktabs tarzi akademik tablolar */
+  table.booktabs {{
     width: 100%;
     border-collapse: collapse;
     margin: 8px 0 11px 0;
-    font-size: 8.4pt;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    font-size: 8.1pt;
     page-break-inside: avoid;
   }}
-  table.veri thead th {{
-    background: #0F2C59;
-    color: #FFFFFF;
-    font-weight: 600;
-    padding: 6px 5px;
-    text-align: center;
-    border: 0.5pt solid #0F2C59;
+  table.booktabs caption {{
+    caption-side: top;
+    text-align: left;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 8.8pt;
+    color: #1F2937;
+    margin-bottom: 4px;
   }}
-  table.veri thead th.sol {{ text-align: left; }}
-  table.veri tbody td {{
-    padding: 5.2px 5px;
+  table.booktabs thead th {{
+    border-top: 1.4pt solid #111827;
+    border-bottom: 0.7pt solid #111827;
+    padding: 5.5px 4.5px;
     text-align: center;
-    border-bottom: 0.6pt solid #CBD5E1;
+    font-weight: 700;
+    color: #111827;
+    background: #F9FAFB;
   }}
-  table.veri tbody td.sol {{ text-align: left; }}
-  table.veri tbody tr:nth-child(even) {{
-    background: #F8FAFC;
+  table.booktabs thead th.sol {{ text-align: left; }}
+  table.booktabs tbody td {{
+    padding: 4.8px 4.5px;
+    text-align: center;
+    border-bottom: 0.4pt solid #E5E7EB;
+    color: #1F2937;
+  }}
+  table.booktabs tbody td.sol {{ text-align: left; }}
+  table.booktabs tbody tr:last-child td {{
+    border-bottom: 1.4pt solid #111827;
+  }}
+
+  /* Akademik not / bulgu kutusu */
+  .not-kutu {{
+    background: #FAFAFA;
+    border-left: 2.5pt solid #1B365D;
+    border-top: 0.5pt solid #D1D5DB;
+    border-right: 0.5pt solid #D1D5DB;
+    border-bottom: 0.5pt solid #D1D5DB;
+    padding: 7px 11px;
+    margin: 8px 0 10px 0;
+    page-break-inside: avoid;
+    font-size: 9.1pt;
+  }}
+  .not-kutu.vurgu {{
+    border-left-color: #8B1E24;
+    background: #FDF7F7;
+  }}
+  .not-baslik {{
+    font-weight: 700;
+    color: #1B365D;
+    margin-bottom: 3px;
+  }}
+  .not-kutu.vurgu .not-baslik {{
+    color: #8B1E24;
   }}
 
   /* Sekiller */
   .sekil {{
-    margin: 9px 0 12px 0;
+    margin: 8px 0 11px 0;
     page-break-inside: avoid;
     text-align: center;
   }}
+  .sekil svg {{
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  }}
   .sekil-alt {{
-    font-size: 8.4pt;
-    color: #475569;
+    font-size: 8.5pt;
+    color: #374151;
     margin-top: 4px;
     font-style: italic;
-  }}
-
-  /* Iki kolonlu ozet grid */
-  .iki-kolon {{
-    display: flex;
-    gap: 12px;
-    margin: 7px 0 10px 0;
-    page-break-inside: avoid;
-  }}
-  .kolon {{
-    flex: 1;
-    background: #F8FAFC;
-    border: 0.7pt solid #CBD5E1;
-    border-radius: 6px;
-    padding: 9px 11px;
-  }}
-  .kolon h3 {{
-    margin: 0 0 5px 0;
-    font-size: 9.8pt;
-    color: #0F2C59;
-  }}
-  .sayfa-sonu {{
-    page-break-before: always;
   }}
 </style>
 </head>
@@ -888,307 +826,238 @@ def html_olustur(veriler, uyeler):
 
 <!-- ==================== KAPAK SAYFASI ==================== -->
 <div class="kapak">
-  <div class="kapak-serit"></div>
-  <div class="kapak-ust">
-    <div class="kapak-uni">Sakarya Üniversitesi</div>
-    <div class="kapak-bolum">Bilgisayar ve Bilişim Bilimleri Fakültesi — Bilgisayar Mühendisliği Bölümü</div>
-    <div class="kapak-ders">2026 – 2027 Güz Dönemi • İşletim Sistemleri Dersi Projesi</div>
+  <div class="kapak-kurum">
+    <div class="kapak-uni">SAKARYA ÜNİVERSİTESİ</div>
+    <div class="kapak-fak">Bilgisayar ve Bilişim Bilimleri Fakültesi — Bilgisayar Mühendisliği Bölümü</div>
+    <div class="kapak-donem">2026 – 2027 Güz Yarıyılı • İşletim Sistemleri Dersi Projesi</div>
   </div>
 
-  <div class="kapak-orta">
-    <div class="kapak-etiket">Teknik Proje Raporu</div>
-    <div class="kapak-baslik">Çoklu İş Parçacıklı Üretici–Tüketici, Çift Katmanlı Kilitlenme Analizi ve Performans Değerlendirme Sistemi</div>
-    <div class="kapak-altbaslik">
-      POSIX iş parçacıkları, izlenebilir karşılıklı dışlama kilitleri, Kaynak Tahsis Grafiği (RAG) /
-      Bekleme Grafiği (WFG) tabanlı gerçek zamanlı kilitlenme tespiti, dönen kurban kurtarması ve
-      beş farklı eşzamanlılık iş yükü altında deneysel başarım analizi.
-    </div>
-
-    <div class="kapak-ozet-kartlar">
-      <div class="kart">
-        <div class="kart-deger">5 × 60 sn</div>
-        <div class="kart-ad">Resmi Performans Deneyi</div>
-      </div>
-      <div class="kart">
-        <div class="kart-deger">{tr_sayi(d2['uretim_verim_sn'], 1)}/sn</div>
-        <div class="kart-ad">Tepe Sistem Verimi (Deney 2)</div>
-      </div>
-      <div class="kart">
-        <div class="kart-deger">{tr_tam(d3['kilitlenme_toplam'])}</div>
-        <div class="kart-ad">Yakalanan WFG Kilitlenmesi</div>
-      </div>
-      <div class="kart">
-        <div class="kart-deger">0</div>
-        <div class="kart-ad">Yanlış Pozitif Kilitlenme</div>
-      </div>
+  <div class="kapak-merkez">
+    <div class="kapak-tur">Teknik Proje Raporu</div>
+    <div class="kapak-baslik">Çoklu İş Parçacıklı Üretici–Tüketici, Grafik İndirgeme Tabanlı Kilitlenme Analizi ve Performans Değerlendirme Sistemi</div>
+    <div class="kapak-cizgi"></div>
+    <div class="kapak-ozet">
+      <div class="kapak-ozet-baslik">Özet</div>
+      Bu çalışmada, POSIX iş parçacıkları üzerinde çalışan genelleştirilmiş bir Üretici–Tüketici ve
+      ara-işleyici veri hattı simülatörü tasarlanmış ve deneysel olarak incelenmiştir. Sistem; sonlu durumlu
+      bir sözcük çözümleyici (mini lexer) ile yapılandırma ayrıştırması, monotonik çift imleçli dairesel
+      tamponlar, izlenebilir karşılıklı dışlama kilitleri, Coffman–Elphick–Shoshani Grafik İndirgeme (Sink
+      Peeling) ile Floyd Kaplumbağa-Tavşan algoritmasını birleştiren çift katmanlı bir kilitlenme gözcüsü ve
+      Algorithm R rezervuar örneklemeli performans telemetrisi içermektedir. Şartnamedeki beş farklı iş yükü
+      senaryosu 60'ar saniye koşturulmuş; yüksek yük altında 5,08 kat doğrusal ölçeklenme, yapay kilitlenme
+      senaryosunda 2.409 gerçek döngüsel kilitlenmenin tam tespiti ve kurtarılması, darboğaz ile döngüsel
+      bağımlılık senaryolarında ise sıfır yanlış pozitif başarımı elde edilmiştir.
     </div>
   </div>
 
   <div class="kapak-alt">
-    <h3>Proje Ekibi ve Teslim Bilgileri</h3>
-    <table class="kapak-tablo">
+    <table class="kapak-bilgi">
       <thead>
-        <tr><th style="width:45px;">#</th><th>Ad Soyad</th></tr>
+        <tr><th style="width:45px; text-align:center;">No</th><th>Grup Üyesi — Ad Soyad</th></tr>
       </thead>
       <tbody>
         {uye_satirlari}
       </tbody>
     </table>
-    <div class="kapak-meta">
-      <span><strong>Depo:</strong> github.com/semihalici/sau-os-pipeline-lab</span>
+    <div class="kapak-alt-not">
+      <span><strong>Kaynak Depo:</strong> github.com/semihalici/sau-os-pipeline-lab</span>
       <span><strong>Teslim Tarihi:</strong> Aralık 2026</span>
     </div>
   </div>
 </div>
 
-<!-- ==================== BOLUM 1: GIRIS ==================== -->
-<h1><span class="no">1</span>Giriş</h1>
+<!-- ==================== 1. GIRIS ==================== -->
+<h1>1. Giriş</h1>
 
 <p>
-Modern işletim sistemleri ve yüksek eşzamanlılıklı sunucu yazılımları; görev kuyruklama, veri akış hatları
-(data pipelines), zamanlama (scheduling) ve paylaşılan bellek kaynaklarının güvenli paylaşımı gibi temel
-sorunları çoklu iş parçacıklı (multithreaded) mimarilerle çözer. Bu tür sistemlerde paylaşılan sınırlı
-tamponlar üzerinde aynı anda okuma ve yazma yapan iş parçacıklarının doğru koordine edilmemesi; yarış
-durumlarına (race condition), veri bozulmasına, kaynak açlığına (starvation) ve sistemin tamamen durmasına
-yol açan kilitlenmelere (deadlock) neden olmaktadır.
+Modern işletim sistemleri ve yüksek eşzamanlılıklı sistem yazılımları; görev kuyruklama, çok aşamalı veri
+akış hatları (data pipelines), iş zamanlama (scheduling) ve paylaşılan bellek kaynaklarının güvenli
+yönetimi gibi kritik problemleri çoklu iş parçacıklı mimarilerle ele alır. Paylaşılan sınırlı tamponlara
+aynı anda erişen iş parçacıklarının uygun senkronizasyon mekanizmalarıyla koordine edilmemesi; yarış
+durumlarına (race condition), veri tutarsızlığına, kaynak açlığına (starvation) ve sistemin tamamen
+ilerleyemez hale gelmesine yol açan kilitlenmelere (deadlock) sebep olmaktadır.
 </p>
 
 <p>
-Bu projede, C11 standardı ve POSIX iş parçacığı kütüphanesi kullanılarak yapılandırılabilir bir
-<strong>Üretici–Tüketici ve Ara-İşleyici Veri Hattı Simülatörü</strong> geliştirilmiştir. Uygulama yalnızca temel
-üretici–tüketici senkronizasyonunu gerçekleştirmekle kalmamakta; aynı zamanda çalışma anında iş parçacıklarının
-kaynak bekleme ilişkilerini modelleyen <strong>Çift Katmanlı Kaynak Tahsis Grafiği (RAG) ve Bekleme Grafiği (WFG)</strong>
-tabanlı özgün bir kilitlenme gözcüsü ile yansız bekleme dağılımı (ortalama, medyan p50 ve p95), bloklanma oranı,
-kilit çekişmesi ve işlemci kullanımı ölçen kapsamlı bir telemetri motoru sunmaktadır.
+Bu projede, C11 ve POSIX iş parçacığı standardı temel alınarak yapılandırılabilir bir <strong>Üretici–Tüketici
+ve Ara-İşleyici Veri Hattı Sistemi</strong> geliştirilmiştir. Uygulama temel eşzamanlı veri aktarımına ek olarak,
+çalışma anında iş parçacıkları ile kaynaklar arasındaki bekleme ilişkilerini izleyen <strong>Çift Katmanlı
+Kaynak Tahsis Grafiği (RAG) / Bekleme Grafiği (WFG) Gözcüsü</strong> ve bekleme dağılımı (ortalama, medyan
+p50, p95), bloke süresi, kilit çekişmesi, tampon doluluğu ile süreç CPU kullanımını ölçen bir telemetri
+katmanı barındırmaktadır.
 </p>
 
-<div class="iki-kolon">
-  <div class="kolon">
-    <h3>Projenin Temel Hedefleri</h3>
-    <ul>
-      <li>İstenen sayıda tampon ve iş parçacığını harici yapılandırma dosyasından hatasız ayrıştırmak.</li>
-      <li>Sınırlı dairesel tamponlarda sıfır veri kaybı ve kesin karşılıklı dışlama sağlamak.</li>
-      <li>Bir tampondan tüketip diğerine üreten ara-işleyici (ör. B→C3→A) zincirlerini desteklemek.</li>
-      <li>Döngüsel bekleme, bloke iş parçacıkları ve kaynak çekişmesini gerçek zamanlı tespit etmek.</li>
-    </ul>
-  </div>
-  <div class="kolon">
-    <h3>Kapsam ve Doğrulama Yaklaşımı</h3>
-    <ul>
-      <li>Linux ve macOS ortamlarında ek bağımlılık olmadan taşınabilir POSIX C11 derlemesi.</li>
-      <li>Ayrıştırıcı, tampon veri bütünlüğü ve RAG/WFG döngü algılaması için 11 otomatik birim testi.</li>
-      <li>Şartnamedeki beş farklı iş yükü senaryosunun her birinin tam 60 saniye gerçek zamanlı ölçümü.</li>
-      <li>Kilitlenme kurtarmalı ve kurtarmasız modların nicel performans karşılaştırması.</li>
-    </ul>
-  </div>
-</div>
-
 <p>
-Raporun devamında sırasıyla sistemin modüler tasarım yaklaşımı (Bölüm 2), senkronizasyon ve izlenebilir kilit
-mimarisi (Bölüm 3), çift katmanlı kilitlenme tespit ve kurtarma yöntemi (Bölüm 4), beş resmi deneyin
-yapılandırma ve gözlemleri (Bölüm 5), karşılaştırmalı performans değerlendirmesi (Bölüm 6) ve elde edilen
-mühendislik çıkarımları (Bölüm 7) sunulmaktadır.
+Sistemin doğrulaması iki düzeyde yürütülmüştür: (i) ayrıştırıcı sözdizimi, 1.000 öğelik eşzamanlı tampon
+bütünlüğü ve yapay grafik senaryolarını denetleyen 11 otomatik birim testi; (ii) düşük yük, yüksek yük,
+yapay kilitlenme, darboğaz ve döngüsel bağımlılık senaryolarının her birinin tam 60 saniye gerçek zamanlı
+çalıştırıldığı beş resmi deney (artı kurtarmasız kontrol koşusu).
 </p>
 
-<!-- ==================== BOLUM 2: TASARIM YAKLASIMI ==================== -->
-<h1><span class="no">2</span>Tasarım Yaklaşımı</h1>
+<!-- ==================== 2. TASARIM YAKLASIMI ==================== -->
+<h1>2. Tasarım Yaklaşımı</h1>
 
 <p>
-Sistem tasarlanırken sabit iki tampon varsayımından kaçınılarak <strong>genelleştirilmiş kanal-tabanlı
-modüler bir mimari</strong> benimsenmiştir. Sorumluluklar sekiz bağımsız bileşene ayrılmış; modüller arası
-bağımlılıklar yönlü çevrimsiz bir yapı (DAG) izleyecek biçimde kurgulanmıştır. Özellikle kilitlenme gözcüsü,
-tampon modülünün iç detaylarını doğrudan bilmek yerine geri çağırım (callback) arayüzü üzerinden iletişim
-kurarak hem yüksek test edilebilirlik hem de sıfır iç kilitlenme riski kazanmıştır.
+Yazılım mimarisi sabit iki tampon varsayımından uzaklaşarak <strong>genelleştirilmiş kanal-tabanlı
+modüler bir yapı</strong> üzerine oturtulmuştur. Sistem sekiz bağımsız modüle ayrılmış ve modüller arası
+bağımlılıklar çevrimsiz yönlü bir çizge (DAG) izleyecek biçimde düzenlenmiştir. Kilitlenme gözcüsü, tampon
+iç yapısına doğrudan bağımlı olmak yerine geri çağırım (callback) arayüzüyle haberleşerek hem yalıtılmış
+birim testine hem de iç kilitlenmesizlik garantisine olanak tanımaktadır.
 </p>
 
 <div class="sekil">
   {svg_mimari_diyagram()}
-  <div class="sekil-alt">Şekil 1: Sistemin katmanlı modüler mimarisi, veri hattı akışı ve bağımsız RAG/WFG gözcü etkileşimi.</div>
+  <div class="sekil-alt">Şekil 1: Sistemin katmanlı modüler mimarisi, veri hattı bileşenleri ve bağımsız RAG/WFG gözcü akışı.</div>
 </div>
 
-<h2>2.1 İki Geçişli Yapılandırma Ayrıştırıcısı</h2>
+<h2>2.1 Sonlu Durumlu Sözcük Çözümleyici (Mini Lexer) ve Ayrıştırıcı</h2>
 <p>
-Yapılandırma dosyaları tampon boyutlarını, saniye cinsinden toplam çalışma süresini, üretici–tüketici–ara-işleyici
-bağlantılarını ve milisaniye cinsinden zamanlama parametrelerini içerir. Klasik tek geçişli ayrıştırıcılar,
-satır sırasına veya iş parçacığı isimlendirme öneklerine (örneğin P veya C harfiyle başlamaya) bağımlı kalarak
-kırılganlık gösterir. Geliştirilen ayrıştırıcı bu kısıtı aşmak için üç aşamalı bir doğrulama uygular: önce
-satır içi ve tam satır açıklamalar temizlenerek tüm tampon tanımları ile süre yönergeleri toplanır; ardından
-bağlantı ifadeleri tanımlı tampon kümesine göre üretici, saf tüketici veya ara-işleyici olarak sınıflandırılır;
-son aşamada ise zamanlama değerleri eşleştirilir. En az üç iş parçacığı kuralı, pozitif tampon boyutları ve
-tanımsız tampon başvuruları satır numaralı Türkçe hata mesajlarıyla denetlenir.
+Yapılandırma dosyaları tampon kapasitelerini, saniye cinsinden toplam çalışma süresini, üretici–tüketici–ara-işleyici
+bağlantılarını ve milisaniye cinsinden zamanlamaları içerir. Kırılgan metin bölme yöntemleri yerine, satırları
+karakter düzeyinde tarayarak belirteç (token) akışına dönüştüren bir <strong>sonlu durumlu sözcük çözümleyici</strong>
+tasarlanmıştır. Çözümleyici satır içi veya tam satır açıklamaları temizler; kimlik, tamsayı, köşeli parantez,
+yön oku ve iki nokta belirteçlerini üreterek üç ayrı geçişte dilbilgisi ve anlamsal doğrulama uygular. Bu
+sayede satır sırasından ve iş parçacığı öneklerinden bağımsız olarak en az üç iş parçacığı kuralı, pozitif
+tampon boyutları ve tanımsız tampon başvuruları satır numaralı Türkçe uyarılarla denetlenir.
 </p>
 
-<h2>2.2 Zamanlama Hassasiyeti ve Taşınabilirlik Kararları</h2>
+<h2>2.2 Zamanlama Hassasiyeti ve Taşınabilirlik</h2>
 <p>
-Ödev yönergesinde iş parçacığı zamanlaması kavramsal olarak uyuma işleviyle ifade edilmekle birlikte, tüm
-yapılandırma örnekleri ve deney senaryoları <strong>2 ms ile 100 ms aralığında milisaniye hassasiyetli</strong>
-aralıklar tanımlamaktadır. Standart saniye tabanlı uyuma çağrısı bu çözünürlüğü sağlayamadığından, sistemde
-POSIX uyumlu nanosaniye çözünürlüklü kesilebilir uyuma mekanizması tercih edilmiştir. Uzun bekleme süreleri
-20 ms'lik alt dilimlere bölünerek her dilim başında sonlandırma bayrağı kontrol edilir; böylece çalışma süresi
-dolduğunda veya kullanıcı kesme sinyali gönderdiğinde tüm iş parçacıkları gecikmesiz sonlanır.
-</p>
-
-<p>
-Benzer biçimde, tüm geçen süre ve bekleme ölçümleri sistem saati ayarlamalarından etkilenmeyen
-<strong>monotonik saat</strong> üzerinden nanosaniye düzeyinde alınmaktadır. Koşul değişkeni zaman aşımları ise
-hem Linux hem de macOS çekirdeklerinde birebir taşınabilirlik sağlamak amacıyla standart gerçek zaman saatiyle
-hesaplanmaktadır.
+Ödev şartnamesinde iş parçacığı bekleme davranışları kavramsal olarak uyuma işleviyle ifade edilmekle birlikte,
+tüm yapılandırma ve deney aralıkları <strong>2 ms ile 100 ms arasında milisaniye hassasiyetindedir</strong>.
+Tam saniye çözünürlüklü standart uyuma çağrısı bu deneyleri karşılayamayacağından, sistemde POSIX uyumlu
+nanosaniye hassasiyetli kesilebilir uyuma mekanizması kullanılmıştır. Uzun uykular 20 ms'lik alt dilimlere
+bölünerek durdurma bayrağına ve kesme sinyallerine (SIGINT) milisaniyeler içinde yanıt verilir. Tüm süre
+ölçümleri saat kaymalarından etkilenmeyen <strong>monotonik saat</strong> üzerinden alınırken, koşul değişkeni
+zaman aşımları Linux ve macOS arasında tam taşınabilirlik için standart gerçek zaman saatiyle hesaplanır.
 </p>
 
 <h2>2.3 Düşük Çekişmeli Olay Günlüğü ve Rezervuar Telemetrisi</h2>
 <p>
-Yüksek yüklü eşzamanlı senaryolarda (örneğin 20 iş parçacığının saniyede 800'ün üzerinde işlem gerçekleştirdiği
-Deney 2'de) her olayı senkron olarak terminale yazdırmak, giriş/çıkış darboğazı oluşturarak ölçülen bekleme
-sürelerini yapay biçimde bozar. Bu etkiyi ortadan kaldırmak için iki temel önlem alınmıştır:
+Yüksek eşzamanlılıkta her olayı kilitleyerek terminale basmak giriş/çıkış darboğazı yaratacağından, olay
+günlüğü metin biçimlendirmesini kilit dışında hazırlamakta ve dosya yazımında 64 KB tampon kullanmaktadır.
+Performans telemetrisinde ise her iş parçacığı kendi sayaçlarını paylaşımsız yerel bellekte tutar; aykırı
+gecikmeleri (p50 ve p95) sabit bellekte yansız biçimde hesaplamak için <em>Vitter'ın Algorithm R rezervuar
+örneklemesi</em> (iş parçacığı başına 2.048 örnek) uygulanır.
 </p>
-<ul>
-  <li><strong>Biçimlendirme ve Yazım Ayrımı:</strong> Olay günlüğü modülü metin biçimlendirmesini kilit dışında
-  yerel bellekte hazırlar, yalnızca dosya/terminal yazım anında kısa süreli karşılıklı dışlama uygular ve dosya
-  akışında 64 KB'lık kullanıcı alanı tamponu kullanır. Üretim, tüketim, kilit alma/bırakma ve kilitlenme olayları
-  nedensel sırayı koruyarak zaman damgalı biçimde kaydedilir.</li>
-  <li><strong>Kilitsiz Yerel Telemetri ve Algorithm R Örneklemesi:</strong> Her iş parçacığı kendi üretim, tüketim
-  ve bekleme sayaçlarını paylaşımsız yerel bellekte tutar. Ortalama beklemenin yanı sıra aykırı değerleri (tail
-  latency) görebilmek için <em>Vitter'ın Algorithm R rezervuar örneklemesi</em> ile her iş parçacığında 2.048
-  yansız bekleme örneği toplanarak medyan (p50) ve 95. yüzdelik (p95) değerleri hesaplanır.</li>
-</ul>
 
-<!-- ==================== BOLUM 3: SENKRONIZASYON TASARIMI ==================== -->
-<h1><span class="no">3</span>Senkronizasyon Tasarımı</h1>
+<!-- ==================== 3. SENKRONIZASYON TASARIMI ==================== -->
+<h1>3. Senkronizasyon Tasarımı</h1>
 
 <p>
-Paylaşılan sınırlı tamponlar, bellek tahsisi çalışma başında yapılan dairesel kuyruk (circular ring buffer)
-yapısında modellenmiştir. Ekleme ve çıkarma işlemleri sabit zamanlıdır ve üretilen her tamsayı öğe, kaynak
-üreticinin kimliğini ve sıra numarasını kodlayarak uçtan uca izlenebilirlik sağlar. Senkronizasyon katmanında
-isimsiz POSIX semaforlarının bazı işletim sistemlerindeki taşınabilirlik kısıtlarından kaçınmak ve zaman aşımı/kurtarma
-denetimini esnek tutmak amacıyla <strong>POSIX karşılıklı dışlama kilitleri (mutex) ve üçlü koşul değişkeni
-(condition variable) mimarisi</strong> tasarlanmıştır.
+Paylaşılan sınırlı tamponlar, Linux çekirdeğindeki <em>kfifo</em> tasarımından esinlenen <strong>monotonik
+çift imleçli dairesel kuyruk</strong> olarak gerçekleştirilmiştir. Klasik baş/son/sayaç üçlüsü yerine yalnızca
+ileri yönde artan 64 bitlik bir <em>yazma imleci</em> ve bir <em>okuma imleci</em> tutulur; anlık doluluk her
+zaman iki imleç arasındaki farktan hesaplandığı için indeks ve sayaç tutarsızlığı yapısal olarak ortadan
+kaldırılır. Her öğe kaynak üreticinin kimliğini ve sıra numarasını kodlayarak loglarda uçtan uca izlenebilir.
 </p>
 
 <h2>3.1 İzlenebilir ve Kesilebilir Mantıksal Tampon Kilidi</h2>
 <p>
-Standart bir işletim sistemi mutex'i tek başına kullanıldığında, kilit üzerinde bloke olan bir iş parçacığının
-ne kadar süredir beklediği, hangi kilit için kuyruğa girdiği veya bir kilitlenme döngüsünde kurban seçilerek
-güvenle geri çekilip çekilemeyeceği dışarıdan yönetilemez. Bu projede her paylaşılan tampon, çok kısa süre
-tutulan bir iç durum kilidi ve üç koşul değişkeni (<em>kilit serbest</em>, <em>tampon boş değil</em> ve
-<em>tampon dolu değil</em>) üzerine kurulu <strong>izlenebilir mantıksal kilit</strong> sarmalayıcısı ile
-korunmaktadır.
+İsimsiz POSIX semaforlarının işletim sistemleri arasındaki taşınabilirlik farklarından kaçınmak ve kilit
+bekleme süresini, kaynak çekişmesini ile kurban geri çekilmesini tam kontrol edebilmek için her tampon,
+kısa ömürlü bir iç karşılıklı dışlama kilidi (mutex) ve üç koşul değişkeni (<em>kilit serbest</em>,
+<em>tampon boş değil</em>, <em>tampon dolu değil</em>) üzerine kurulu <strong>izlenebilir mantıksal kilit</strong>
+yapısıyla korunmaktadır.
 </p>
 
 <div class="sekil">
   {svg_senkronizasyon_diyagram()}
-  <div class="sekil-alt">Şekil 2: İş parçacığının izlenebilir tampon kilidi, dolu/boş koşul değişkenleri ve kurban kurtarma durum geçişleri.</div>
+  <div class="sekil-alt">Şekil 2: İzlenebilir tampon kilidi, dolu/boş koşul değişkenleri ve kurban kurtarma durum geçiş diyagramı.</div>
 </div>
 
-<h2>3.2 Karşılıklı Dışlama, Sahte Uyanma ve Kilit Hiyerarşisi</h2>
+<h2>3.2 Karşılıklı Dışlama, Kilit Hiyerarşisi ve Doğruluk</h2>
 <ul>
-  <li><strong>Kritik Bölge Koruması:</strong> Tamponun baş/son işaretçileri, öğe sayacı ve veri dizisine erişim
-  yalnızca mantıksal kilidin sahibi olan tek bir iş parçacığı tarafından yapılır. Tampon doluysa üretici, boşsa
-  tüketici mantıksal kilidi atomik biçimde serbest bırakıp ilgili koşul değişkeninde uykuya geçer; böylece
-  karşı roldeki iş parçacıklarının kritik bölgeye girmesi güvence altına alınır.</li>
-  <li><strong>Sahte Uyanmalara (Spurious Wakeup) Karşı Koruma:</strong> Tüm koşul beklemeleri tekil koşul
-  denetimi yerine döngü içinde gerçekleştirilir. Uyanan bir iş parçacığı yalnızca bekleme koşulu gerçekten
-  sağlandığında ve mantıksal kilidi yeniden devraldığında işleme devam eder.</li>
-  <li><strong>Kesin Kilit Hiyerarşisi (İç Kilitlenmesizlik Garantisi):</strong> Sistemde üç farklı iç senkronizasyon
-  alanı bulunur: tampon iç kilidi, RAG grafiği kilidi ve olay günlüğü kilidi. Tampon katmanı grafiği güncellerken
-  yalnızca tek yönlü (<em>Tampon İç Kilidi → Grafik Kilidi</em>) geçiş yapar. Gözcü iş parçacığı ise grafik kilidini
-  tutarken hiçbir tampon kilidine veya log kilidine dokunmaz; kurban uyandırma ve loglama çağrılarını grafik
-  kilidini bıraktıktan sonra yürütür. Bu tek yönlü hiyerarşi, altyapının kendi içinde kilitlenmesini matematiksel
-  olarak imkânsız kılar.</li>
-  <li><strong>Ara-İşleyici Ayrık ve Zıt Kilit Protokolleri:</strong> Normal çalışma modunda bir ara-işleyici
-  (örneğin B→C3→A), önce kaynak tamponun kilidini alıp öğeyi çeker ve kilidi hemen bırakır; hesaplama uykusunu
-  kilit dışında tamamlayıp ardından hedef tamponun kilidini alır. Böylece hiçbir iş parçacığı aynı anda iki tampon
-  kilidi tutmaz (Tut-ve-Bekle koşulu kırılır). Deney 3'te ise kilitlenmeyi yapay olarak oluşturmak amacıyla ara-işleyiciler
-  ilk tampon kilidini bırakmadan karşı tampon kilidini isteyen zıt sıralı (A→B karşısında B→A) protokole geçirilir.</li>
+  <li><strong>Atomik Serbest Bırakma ve Sahte Uyanma Koruması:</strong> Tampon doluyken ekleme yapmak isteyen
+  üretici veya boşken veri almak isteyen tüketici, mantıksal tampon kilidini atomik biçimde bırakıp ilgili
+  koşul değişkeninde bekler. Tüm koşul beklemeleri döngü içinde denetlenerek sahte uyanmalara (spurious
+  wakeup) karşı güvence sağlanır.</li>
+  <li><strong>Tek Yönlü Kilit Hiyerarşisi:</strong> Tampon iç kilidi yalnızca tek yönde RAG grafik kilidine
+  erişir; gözcü ise grafik kilidini tutarken hiçbir tampon veya log kilidine dokunmaz ve kurban uyandırma
+  çağrısını grafik kilidini bıraktıktan sonra yürütür. Bu hiyerarşi, altyapının kendi içinde kilitlenmesini
+  matematiksel olarak engeller.</li>
+  <li><strong>Ayrık ve Zıt Kilit Protokolleri:</strong> Normal modda ara-işleyiciler (ör. B→C3→A) önce kaynak
+  tampondan öğeyi çekip kilidi bırakır, hesaplama süresini kilit dışında geçirir ve ardından hedef tampona
+  yazar (Tut-ve-Bekle koşulu kırılır). Deney 3'te ise kilitlenmeyi yapay olarak oluşturmak için ara-işleyiciler
+  ilk tampon kilidini bırakmadan karşı tampon kilidini isteyen zıt sıralı (A→B karşısında B→A) moda alınır.</li>
 </ul>
 
-<div class="kutu">
-  <div class="kutu-baslik">Senkronizasyon Doğruluk Kanıtı (Otomatik Stres Testi)</div>
-  Eşzamanlı veri bütünlüğünü doğrulamak için 2 üretici ve 2 tüketici iş parçacığının 4 elemanlı dar bir tampon
-  üzerinde 1.000 benzersiz tamsayı aktardığı otomatik stres testi uygulanmıştır. Test sonucunda üretilen öğelerin
-  matematiksel toplamı ile tüketilen öğelerin toplamı birebir eşit çıkmış, ekleme ve çıkarma sayaçları tam 1.000
-  değerine ulaşmış ve kapanışta tamponun tamamen boş kaldığı doğrulanmıştır (sıfır veri kaybı, sıfır yarış durumu).
+<div class="not-kutu">
+  <div class="not-baslik">Senkronizasyon Doğruluk Kanıtı (Otomatik Stres Testi)</div>
+  2 üretici ve 2 tüketicinin 4 kapasiteli dar bir tampon üzerinde 1.000 benzersiz tamsayı aktardığı otomatik
+  stres testinde üretilen ve tüketilen sayıların toplamı birebir eşit çıkmış, ekleme/çıkarma sayıları tam
+  1.000 değerine ulaşmış ve kapanışta tampon tamamen boş kalmıştır (sıfır veri kaybı, sıfır yarış durumu).
 </div>
 
-<!-- ==================== BOLUM 4: KILITLENME TESPIT YONTEMI ==================== -->
-<h1><span class="no">4</span>Kilitlenme (Deadlock) Tespit Yöntemi</h1>
+<!-- ==================== 4. KILITLENME TESPIT YONTEMI ==================== -->
+<h1>4. Kilitlenme (Deadlock) Tespit Yöntemi</h1>
 
 <p>
-Coffman koşulları uyarınca bir kilitlenmenin oluşabilmesi için <em>karşılıklı dışlama</em>, <em>tut-ve-bekle</em>,
-<em>kesintisizlik</em> ve <em>döngüsel bekleme</em> şartlarının eşzamanlı sağlanması gerekir. Yalnızca sabit bir
-zaman aşımıyla hareketsizlik arayan basit yaklaşımlar, gerçek bir kilitlenme ile yavaş üreticiden kaynaklanan
-uzun süreli bir darboğazı birbirinden ayırt edemez ve yüksek oranda yanlış pozitif (false positive) üretir.
-Bu sorunu aşmak amacıyla sistemde <strong>Çift Katmanlı RAG/WFG Gözcü Modülü</strong> tasarlanmıştır.
+Coffman koşullarına göre gerçek bir kilitlenme ancak karşılıklı dışlama, tut-ve-bekle, kesintisizlik ve
+döngüsel beklemenin eşzamanlı varlığında ortaya çıkar. Yalnızca sabit bir süre hareketsizlik arayan basit
+zaman aşımı yöntemleri, gerçek kilitlenme ile yavaş üreticiden doğan uzun darboğaz beklemelerini ayırt edemez.
+Bu projede kesin yapısal analiz sağlayan <strong>Çift Katmanlı RAG/WFG Gözcü Modülü</strong> geliştirilmiştir.
 </p>
 
 <div class="sekil">
   {svg_rag_wfg_diyagram()}
-  <div class="sekil-alt">Şekil 3: Kaynak Tahsis Grafiğinden (RAG) Bekleme Grafiğine (WFG) indirgeme, 3-renkli DFS döngü tespiti ve Katman 2 kanal döngüsü modeli.</div>
+  <div class="sekil-alt">Şekil 3: RAG'dan WFG'ye indirgeme, Grafik İndirgeme (Sink Peeling) + Floyd ile saf döngü çıkarımı ve Katman 2 tampon döngüsü.</div>
 </div>
 
-<h2>4.1 Katman 1: Kilit Düzeyi Bekleme Grafiği (WFG) ve 3-Renkli DFS</h2>
+<h2>4.1 Katman 1: Grafik İndirgeme (Sink Peeling) ve Floyd Döngü Çıkarımı</h2>
 <p>
-Her iş parçacığı bir tampon kilidi beklemeye başladığında RAG üzerinde bir <em>istek kenarı</em> (T → R),
-kilidi devraldığında ise bir <em>tahsis kenarı</em> (R → T) işler; kilidi bıraktığında kenarı kaldırır.
-Bağımsız gözcü iş parçacığı her <strong>20 ms</strong>'de bir grafiğin tutarlı anlık görüntüsünü alarak bunu
-iş parçacığından iş parçacığına yönlü <strong>Bekleme Grafiğine (WFG)</strong> indirger: eğer bir <em>u</em> iş
-parçacığı <em>r</em> kilidini bekliyorsa ve <em>r</em> kilidi hâlihazırda <em>v</em> iş parçacığının
-sahipliğindeyse WFG'ye <em>u → v</em> kenarı eklenir.
+Her iş parçacığı kilit beklerken RAG üzerinde <em>istek kenarı</em> (T → R), kilidi aldığında <em>tahsis
+kenarı</em> (R → T) oluşturur. Gözcü iş parçacığı her <strong>20 ms</strong>'de bir grafiğin tutarlı anlık
+görüntüsünü alarak Bekleme Grafiğini (WFG) kurar: <em>u</em> iş parçacığı <em>r</em> kilidini beklerken
+<em>r</em> kilidi <em>v</em> tarafından tutuluyorsa <em>u → v</em> kenarı eklenir.
 </p>
 
 <p>
-Oluşturulan WFG üzerinde yinelemeli (özyinelemesiz yığın tabanlı) <strong>3-Renkli Derinlik Öncelikli Arama
-(Beyaz–Gri–Siyah DFS)</strong> çalıştırılır. Henüz ziyaret edilmemiş düğümler Beyaz, aktif arama yolundaki
-düğümler Gri, tüm komşuları tükenmiş düğümler Siyah işaretlenir. Aramada Gri bir düğüme ulaşan her geri kenar
-(back-edge), kesin bir <strong>döngüsel bekleme (circular wait)</strong> kanıtıdır. Ebeveyn dizisi geriye doğru
-izlenerek döngünün tam zinciri — örneğin <em>C1 (11,5 ms) → [Kilit:B] → C3 (11,5 ms) → [Kilit:A] → C1</em> —
-katılımcıların milisaniye cinsinden bloke süreleriyle birlikte kullanıcıya raporlanır.
+Klasik özyinelemeli aramalar yerine işletim sistemi literatüründeki <strong>Coffman–Elphick–Shoshani
+Grafik İndirgeme (Sink Peeling)</strong> yöntemi uygulanır: önce çıkış derecesi sıfır olan (hiçbir kaynağı
+beklemeyen) iş parçacıkları kuyruğa alınıp elenir; bu düğümlere yönelen bekleme kenarları kaldırıldıkça
+serbest kalan diğer düğümler de zincirleme soyulur. İndirgeme sonunda geriye düğüm kalmadıysa grafik kesin
+olarak çevrimsizdir. İndirgenemeyen düğümler kaldığında ise bunların her birinin indirgenmemiş alt-grafikte
+mutlaka bir ardılı bulunur; bu alt-grafik üzerinde <strong>Floyd Kaplumbağa-Tavşan yürüyüşü</strong>
+çalıştırılarak dışarıdan döngüye bağlanan kuyruk iş parçacıkları (ör. P1) otomatik dışlanır ve yalnızca saf
+döngü yolu — örneğin <em>C1 (11,5 ms) → [Kilit:B] → C3 (11,5 ms) → [Kilit:A] → C1</em> — tam olarak çıkarılır.
 </p>
 
-<h2>4.2 Katman 2: Tampon Düzeyi Döngüsel Bağımlılık ve Darboğaz Ayrımı</h2>
+<h2>4.2 Katman 2: Tampon Döngüsü, Çift Sayım Önleme ve Dönen Kurban Kurtarması</h2>
 <p>
-Çok tamponlu veri hatlarında kilitler ayrı ayrı alınsa dahi, örneğin hem A hem B tamponunun aynı anda tamamen
-dolması ve her iki tamponun tüm tüketicilerinin karşı tampona yazmak için bloke olması durumunda <strong>tampon
-düzeyi kilitlenme</strong> oluşabilir. Gözcünün ikinci katmanı, her taramada tam dolu tamponları inceleyerek o
-tamponu boşaltabilecek tek bir aktif (bloke olmamış) tüketici kalıp kalmadığını kontrol eder; tüm tüketiciler
-başka bir dolu tamponda bekliyorsa kanal bağımlılık grafiğine yönlü kenar ekler ve yine 3-renkli DFS ile kanal
-döngüsü arar. Buna karşılık üreticisi çalışan ancak yavaş olduğu için tamponun boş kaldığı darboğaz durumlarında
-(Deney 4 ve Deney 5) hiçbir döngü kenarı oluşmaz; sistem bunu kilitlenme olarak değil, 500 ms eşiğini aşan
-iş parçacıkları için <strong>uzun bloke / darboğaz uyarısı</strong> ve <strong>kaynak çekişme sayacı</strong> olarak
-ayrı kategoride bildirir.
+Gözcünün ikinci katmanı, tam dolu tamponlarda aktif boşaltıcı tüketici kalmadığı durumları kanal bağımlılık
+grafiğine aktarır ve aynı Grafik İndirgeme + Floyd motoruyla <strong>tampon düzeyi döngüsel kilitlenmeleri</strong>
+yakalar. Buna karşılık üreticisi çalışan ama yavaş olan boş tampon beklemeleri (Deney 4 ve 5) kilitlenme
+olarak değil, 500 ms eşiğinin üzerinde <strong>uzun bloke / darboğaz uyarısı</strong> olarak ayrıştırılır.
 </p>
-
-<h2>4.3 Çift Sayım Önleme ve Dönen Kurban Kurtarması</h2>
-<p>
-Kurtarma kapalıyken aynı donmuş döngünün her 20 ms'de bir yeni kilitlenme gibi sayılmasını önlemek için,
-tespit edilen her döngü en küçük düğüm kimliğinden başlayacak biçimde kanonikleştirilip <strong>FNV-1a özet
-imzasına</strong> dönüştürülür; imza değişmediği sürece olay tekil kilitlenme bölümü olarak sayılır.
-60 saniyelik kilitlenme sıklığı ölçümünde sistemin ilk saniyede kilitlenip hareketsiz kalmaması için varsayılan
-olarak <strong>dönen kurban seçimi (rotating victim rollback)</strong> etkindir: gözcü her yeni döngüde sıradaki
-katılımcıyı kurban seçerek beklediği kilit koşulunu uyandırır, kurban elindeki ilk kilidi güvenle bırakıp
-2–7 ms arası rastgele geri çekilme (jitter backoff) sonrası işlemi yineler. Dönen seçim politikası sayesinde
-hiçbir iş parçacığı sürekli kurban edilmez ve açlık engellenir.
-</p>
-
-<!-- ==================== BOLUM 5: DENEYLER ==================== -->
-<h1><span class="no">5</span>Deneyler</h1>
 
 <p>
-Sistemin farklı eşzamanlılık profilleri altındaki davranışını değerlendirmek amacıyla ödev şartnamesinde
-tanımlanan <strong>beş resmi deney</strong> her biri tam <strong>60 saniye</strong> (t:60) sürecek
-biçimde sırayla ve birbirini etkilemeyecek şekilde koşturulmuştur. Ek olarak, kilitlenme kurtarma mekanizmasının
-etkisini somutlaştırmak amacıyla Deney 3 topolojisi kurtarma kapalı halde 10 saniyelik bir kontrol koşusuyla
-(<em>Deney 3b</em>) ayrıca gözlemlenmiştir. Tüm deneylerde aynı derlenmiş çalıştırılabilir dosya, 20 ms gözcü
-tarama periyodu ve yüksek çözünürlüklü telemetri alt sistemi kullanılmıştır.
+Aynı donmuş döngünün her 20 ms'de bir yeniden sayılmasını önlemek için çıkarılan her döngü en küçük düğüm
+kimliğinden başlayacak şekilde kanonikleştirilip <strong>FNV-1a özet imzası</strong> ile tekilleştirilir.
+60 saniyelik kilitlenme sıklığı deneyinde sistemin ilk anda tamamen durmaması için varsayılan olarak
+<strong>dönen kurban seçimi</strong> uygulanır: gözcü her yeni döngüde sıradaki katılımcıyı kurban seçer,
+kurban elindeki ilk kilidi bırakarak 2–7 ms rastgele geri çekilme sonrası yeniden dener; böylece açlık önlenir.
 </p>
 
-<table class="veri">
+<!-- ==================== 5. DENEYLER ==================== -->
+<h1>5. Deneyler</h1>
+
+<p>
+Ödev şartnamesindeki <strong>beş resmi deney</strong>, her biri tam <strong>60 saniye</strong> (t:60)
+sürecek biçimde sırayla ve yalıtılmış olarak koşturulmuştur. Ayrıca kurtarma mekanizmasının etkisini nicel
+olarak karşılaştırmak için Deney 3 topolojisi kurtarma kapalı halde 10 saniyelik bir kontrol koşusuyla
+(<em>Deney 3b</em>) incelenmiştir.
+</p>
+
+<table class="booktabs">
+  <caption><strong>Tablo 1:</strong> Resmi 60 saniyelik deney senaryolarının yapılandırma parametreleri ve test hedefleri.</caption>
   <thead>
     <tr>
       <th class="sol" style="width:17%;">Deney</th>
       <th style="width:16%;">Üreticiler</th>
-      <th style="width:22%;">Tüketiciler / Topoloji</th>
+      <th style="width:23%;">Tüketiciler / Topoloji</th>
       <th style="width:11%;">Tampon</th>
-      <th class="sol" style="width:34%;">Test Edilen Davranış</th>
+      <th class="sol" style="width:33%;">İncelenen Davranış</th>
     </tr>
   </thead>
   <tbody>
@@ -1197,46 +1066,43 @@ tarama periyodu ve yüksek çözünürlüklü telemetri alt sistemi kullanılmı
       <td>2 × 10 ms</td>
       <td>2 × 10 ms (A→C)</td>
       <td>A[6]</td>
-      <td class="sol">Dengeli temel senaryo; düşük çekişme ve ideal tampon doluluğu.</td>
+      <td class="sol">Dengeli temel senaryo; düşük çekişme ve ideal doluluk.</td>
     </tr>
     <tr>
       <td class="sol"><strong>Deney 2: Yüksek Yük</strong></td>
       <td>10 × 10 ms</td>
       <td>10 × 10 ms (A→C)</td>
       <td>A[20]</td>
-      <td class="sol">5 kat yüksek iş parçacığı sayısında verim ölçeklenmesi ve kilit rekabeti.</td>
+      <td class="sol">5 kat yüksek iş parçacığında ölçeklenme ve kilit rekabeti.</td>
     </tr>
     <tr>
       <td class="sol"><strong>Deney 3: Kilitlenme</strong></td>
       <td>4 × 10 ms (2→A, 2→B)</td>
       <td>5 × 10 ms (2 A→C→B, 2 B→C→A, 1 A→C)</td>
       <td>A[5], B[5]</td>
-      <td class="sol">Zıt kilit sırası (A→B vs B→A) ile yapay AB-BA kilitlenme ve WFG tespiti.</td>
+      <td class="sol">Zıt kilit sırası (A→B vs B→A) ile yapay AB-BA kilitlenme.</td>
     </tr>
     <tr>
       <td class="sol"><strong>Deney 4: Darboğaz</strong></td>
       <td>4 × 50 ms</td>
       <td>10 × 10 ms (A→C)</td>
       <td>A[5]</td>
-      <td class="sol">Yavaş üretici / hızlı tüketici dengesizliği; boş tampon bloklanması ve sıfır yanlış pozitif.</td>
+      <td class="sol">Yavaş üretici / hızlı tüketici dengesizliği ve sıfır yanlış pozitif.</td>
     </tr>
     <tr>
       <td class="sol"><strong>Deney 5: Döngüsel Bağ.</strong></td>
       <td>2 × 100 ms (P→A)</td>
       <td>10 × 10 ms (2 A→B, 6 B→A, 2 A→C)</td>
       <td>A[5], B[5]</td>
-      <td class="sol">A↔B geri besleme döngüsünde akış korunumu, çarpım etkisi ve B tüketicisi beklemesi.</td>
+      <td class="sol">A↔B geri beslemesinde akış korunumu ve B tüketicisi bloklanması.</td>
     </tr>
   </tbody>
 </table>
 
-<h2>5.1 Deneysel Ölçüm Bulguları Özeti</h2>
-<p>
-Beş resmi 60 saniyelik koşudan elde edilen ham CSV ölçümleri aşağıda toplu olarak sunulmaktadır. Her deneyde
-gerçek çalışma süresi 60,03–60,08 sn aralığında kalmış, kapanışta hiçbir iş parçacığı asılı kalmamıştır.
-</p>
+<h2>5.1 Ölçüm Bulguları ve Deney Bazlı Gözlemler</h2>
 
-<table class="veri">
+<table class="booktabs">
+  <caption><strong>Tablo 2:</strong> Beş resmi 60 saniyelik deneyden elde edilen gerçek telemetri ölçümleri (CSV çıktısı).</caption>
   <thead>
     <tr>
       <th class="sol">Deney (60 sn)</th>
@@ -1256,160 +1122,117 @@ gerçek çalışma süresi 60,03–60,08 sn aralığında kalmış, kapanışta 
   </tbody>
 </table>
 
-<h2>5.2 Deney Bazlı Gözlemler</h2>
 <ul>
-  <li><strong>Deney 1 (Düşük Yük):</strong> P1 ve P2 her biri tam 4.962 öğe üretmiş, C1 (4.962) ve C2 (4.959)
-  bunları neredeyse sıfır bloklanma (%0,10) ile tüketmiştir. Kilit beklemesi ortalama 0,028 ms düzeyinde kalmış,
-  A[6] tamponu %46,3 ortalama dolulukla ne taşma ne kuruma yaşamıştır.</li>
-  <li><strong>Deney 2 (Yüksek Yük):</strong> 20 iş parçacığı 60 saniyede <strong>50.354 üretim / 50.340 tüketim</strong>
-  gerçekleştirmiştir. Tüm üreticiler 5.025–5.044 aralığında son derece dengeli pay almıştır. Kilit çekişmesi
-  Deney 1'e kıyasla 3,5 kat artarak %3,47'ye çıksa da A[20] kapasitesi sayesinde ortalama bekleme 0,132 ms'de
-  tutulmuştur.</li>
-  <li><strong>Deney 3 (Kilitlenme — Kurtarma Açık) ve Deney 3b (Kurtarma Kapalı):</strong> Zıt kilit sırası
-  altında ilk kilitlenme simülasyonun <strong>0,024. saniyesinde</strong> (<em>C1 → Kilit:B → C3 → Kilit:A → C1</em>)
-  yakalanmıştır. 60 saniye boyunca toplam <strong>2.409 kilitlenme (40,10/sn)</strong> tespit edilmiş ve tamamı
-  kurban geri çekilmesiyle çözülmüştür. Kilit çekişmesi %92,99'a fırlamış, iş parçacıkları zamanlarının %85,44'ünü
-  bloke geçirmiş ve verim 13,77 öğe/sn'ye düşmüştür. Buna karşın kurtarmanın kapatıldığı 10 saniyelik Deney 3b
-  kontrolünde, 0,030. saniyedeki ilk kilitlenmenin ardından tüm 9 iş parçacığı kilit kuyruğunda donmuş, bloke
-  oranı <strong>%99,85</strong>'e çıkmış, tüketim <strong>0 öğede</strong> kalmış ve gözcü aynı döngüyü yalnızca
-  1 kez sayarak (çift sayım olmadan) 10. saniyede sistemin güvenle kapanmasını sağlamıştır.</li>
-  <li><strong>Deney 4 (Darboğaz):</strong> 4 yavaş üretici (50 ms) 60 saniyede 3.607 öğe üretmiş, 10 hızlı
-  tüketici (10 ms) tamamını anında tüketerek A[5] tamponunu %0,67 ortalama dolulukta (neredeyse sürekli boş)
-  bırakmıştır. Üreticiler 0,000 sn bloke kalırken her bir tüketici ~55,1 sn boyunca boş tampon beklemiştir.
-  Gözcü 61 darboğaz uyarısı üretmesine karşın <strong>0 yanlış pozitif kilitlenme</strong> raporlamıştır.</li>
-  <li><strong>Deney 5 (Döngüsel Bağımlılık):</strong> P1 ve P2 toplam 905 harici öğe üretmiş, C9 ve C10 tam
-  904 öğeyi sistemden çıkarmıştır (kütle korunumu %99,9). C1 ve C2'nin A'dan B'ye aktardığı 915 öğenin tamamı
-  C3–C8 tarafından B'den A'ya geri döndürülmüş; böylece A tamponu toplam 1.820 öğe işlemiştir. 6 adet B→A
-  ara-işleyicisi seyrek gelen B öğeleri yüzünden ~57,9 sn bloke kalmış (ort. 330–419 ms bekleme), buna karşın
-  ayrık kilit protokolü sayesinde hiç kilitlenme oluşmamıştır.</li>
+  <li><strong>Deney 1 (Düşük Yük):</strong> P1 ve P2 her biri 4.962 öğe üretmiş, C1 (4.962) ve C2 (4.959)
+  %0,10 bloklanma ve 0,028 ms ortalama kilit beklemesiyle tüketmiştir; A[6] %46,3 ortalama dolulukta dengelenmiştir.</li>
+  <li><strong>Deney 2 (Yüksek Yük):</strong> 20 iş parçacığı <strong>50.354 üretim / 50.340 tüketim</strong>
+  gerçekleştirmiş, tüm üreticiler 5.025–5.044 bandında eşit pay almıştır. Kilit çekişmesi %3,47'ye çıksa da
+  A[20] tamponu ortalama beklemeyi 0,132 ms'de tutmuştur.</li>
+  <li><strong>Deney 3 (Kurtarma Açık) ve Deney 3b (Kurtarma Kapalı):</strong> İlk AB-BA kilitlenmesi 0,024. sn'de
+  yakalanmış; 60 sn boyunca <strong>2.409 kilitlenme (40,10/sn)</strong> tespit edilip tamamı geri çekilmeyle
+  çözülmüştür (%92,99 çekişme, %85,44 bloke, 13,77 öğe/sn verim). Kurtarmanın kapatıldığı 10 sn'lik Deney 3b
+  koşusunda ise 0,030. sn'deki ilk kilitlenme tüm 9 iş parçacığını kilitlemiş (%99,85 bloke, 0 tüketim), gözcü
+  aynı döngüyü tekil olarak 1 kez saymış ve 10. sn'de program asılmadan kapanmıştır.</li>
+  <li><strong>Deney 4 (Darboğaz):</strong> 4 yavaş üretici 3.607 öğe üretmiş, 10 hızlı tüketici tamamını anında
+  tüketerek A[5]'i %0,67 dolulukta bırakmıştır. Tüketiciler ortalama ~55,1 sn boş tampon beklerken gözcü 61
+  darboğaz uyarısı üretmiş ve <strong>0 yanlış pozitif kilitlenme</strong> kaydetmiştir.</li>
+  <li><strong>Deney 5 (Döngüsel Bağımlılık):</strong> Harici üreticiler (P1, P2) 905 öğe üretirken çıkış
+  tüketicileri (C9, C10) 904 öğe tüketmiştir (%99,9 kütle korunumu). C1–C2'nin B'ye gönderdiği 915 öğenin
+  tamamı C3–C8 tarafından A'ya döndürülmüş, 6 adet B→A iş parçacığı seyrek B akışı yüzünden ~57,9 sn bloke
+  kalmasına karşın ayrık kilit protokolüyle hiç kilitlenme oluşmamıştır.</li>
 </ul>
 
-<!-- ==================== BOLUM 6: PERFORMANS DEGERLENDIRMESI ==================== -->
-<h1><span class="no">6</span>Performans Değerlendirmesi</h1>
+<!-- ==================== 6. PERFORMANS DEGERLENDIRMESI ==================== -->
+<h1>6. Performans Değerlendirmesi</h1>
 
 <p>
-Beş deneyden elde edilen telemetri verileri; eşzamanlı ölçeklenebilirlik, kilit çekişmesi ile bekleme süresi
-ilişkisi, kilitlenmenin verim üzerindeki yıkıcı maliyeti ve topoloji kaynaklı darboğaz dinamikleri açısından
-dört eksende analiz edilmiştir.
+Toplanan ölçümler; eşzamanlı ölçeklenebilirlik, kilitlenmenin verim maliyeti, kurban kurtarma adaleti ve
+kilit beklemesi ile tampon darboğazı ayrımı başlıklarında değerlendirilmiştir.
 </p>
 
 <div class="sekil">
   {svg_verim_ve_cekisme(veriler)}
-  <div class="sekil-alt">Şekil 4: Beş deneyin (A) saniye başına üretim verimi ve (B) kilit çekişme oranı ile ortalama tampon doluluğu karşılaştırması.</div>
+  <div class="sekil-alt">Şekil 4: Beş deneyin (a) saniye başına üretim verimi ve (b) kilit çekişme oranı ile ortalama tampon doluluğu.</div>
 </div>
 
-<h2>6.1 Ölçeklenebilirlik ve Kilit Çekişmesi Analizi (Deney 1 vs. Deney 2)</h2>
+<h2>6.1 Ölçeklenebilirlik ve Kilit Çekişmesi (Deney 1 vs. Deney 2)</h2>
 <p>
-Deney 1'den Deney 2'ye geçildiğinde iş parçacığı sayısı tam 5 kat (4'ten 20'ye), tampon kapasitesi ise 3,33 kat
-(6'dan 20'ye) artırılmıştır. Ölçülen verim 165,18 öğe/sn'den 838,68 öğe/sn'ye yükselerek <strong>{tr_sayi(olcek, 2)} kat
-ölçeklenme</strong> göstermiştir. Bu neredeyse ideal doğrusal ölçeklenmenin temel nedeni, kritik bölge içinde
-yalnızca birkaç nanosaniyelik dairesel kuyruk işaretçi güncellemesi yapılması ve 10 ms'lik hesaplama/uyuma
-sürelerinin tamamen kilit dışında icra edilmesidir. Amdahl Yasası perspektifinden seri kesir çok küçük kaldığı
-için 20 iş parçacığı altında bile kilit çekişmesi yalnızca %3,47 düzeyinde kalmış, işlemci kullanımı ise %0,72'den
-%2,60'a son derece ekonomik biçimde artmıştır. Üstelik A[20] tamponu üretici–tüketici varış dalgalanmalarını
-daha iyi emdiği için Deney 2'de ortalama bekleme süresi (0,132 ms) Deney 1'in (0,437 ms) bile altına inmiştir.
+İş parçacığı sayısı 5 kat (4 → 20), tampon boyutu 3,33 kat (6 → 20) artırıldığında sistem verimi 165,18'den
+838,68 öğe/sn'ye çıkarak <strong>{tr_sayi(olcek, 2)} kat doğrusal ölçeklenme</strong> göstermiştir. Monotonik
+imleç güncellemelerinin kritik bölgede yalnızca nanosaniyeler sürmesi ve 10 ms'lik hesaplama beklemelerinin
+kilit dışında icra edilmesi sayesinde Amdahl Yasası'ndaki seri kesir ihmal edilebilir düzeyde kalmış; 20 iş
+parçacığı altında bile çekişme %3,47 ve süreç CPU kullanımı %2,60 ile sınırlanmıştır.
 </p>
 
 <div class="sekil">
   {svg_bekleme_ve_bloke(veriler)}
-  <div class="sekil-alt">Şekil 5: Beş deneyin (A) ortalama ve p95 bekleme süreleri (ms) ile (B) toplam iş parçacığı bloke oranı (%) ve CPU kullanımı.</div>
+  <div class="sekil-alt">Şekil 5: Beş deneyin (a) ortalama ve p95 bekleme süreleri (ms) ile (b) toplam bloke oranı (%) ve CPU kullanımı.</div>
 </div>
 
 <h2>6.2 Kilitlenme Maliyeti ve Kurtarma Adaleti (Deney 3 vs. Deney 3b)</h2>
 <p>
-Deney 3, eşzamanlı yazılımlarda kilit sıralama ihlalinin (AB-BA) yıkıcı etkisini nicel olarak ortaya koymaktadır.
-Toplam 4 üretici teorik olarak 330+ öğe/sn üretebilecek kapasitedeyken, zıt kilit sırası nedeniyle oluşan
-saniyede 40,10 kilitlenme ve %92,99 kilit çekişmesi verimi <strong>13,77 öğe/sn</strong>'ye (%96'nın üzerinde
-verim kaybına) indirmiştir. Üstelik kilitlerin uzun süre tutulması A ve B tamponlarını %98,62 doluluğa kilitleyerek
-üreticilerin de (özellikle B üreticileri P3 ve P4'ün) ~59,8 sn boyunca bloke kalmasına yol açmıştır.
-</p>
-
-<p>
-Bununla birlikte, gözcünün dönen kurban kurtarma stratejisi sistemi kurtarmasız senaryodaki %100 durma
-halinden (Deney 3b: 0 tüketim, %99,85 bloke) kurtararak kontrollü ilerleme sağlamıştır. Şekil 6A'da görüldüğü
-gibi 2.409 geri çekilme, döngüye katılan dört ara-işleyici arasında <strong>C1: 614, C2: 596, C3: 625, C4: 574</strong>
-biçiminde ideal ortalama olan 602,3 etrafında ±%4,6 dar bir bantta dağılarak tam adalet sağlamıştır.
+Zıt kilit sırasının yol açtığı saniyede 40,10 kilitlenme ve %92,99 çekişme, 4 üreticinin teorik 330+ öğe/sn
+kapasitesini <strong>13,77 öğe/sn</strong>'ye (%96 üzeri kayıp) düşürmüş ve tamponları %98,62 dolulukta
+kilitlemiştir. Buna karşın dönen kurban kurtarması sistemi kurtarmasız moddaki tam durmadan (0 tüketim)
+çıkararak kesintisiz ilerletmiştir. Şekil 6(a)'da görüldüğü gibi 2.409 geri çekilme, dört ara-işleyici arasında
+<strong>C1: 614, C2: 596, C3: 625, C4: 574</strong> şeklinde ideal ortalama olan 602,3 etrafında ±%4,6 dar
+sapmayla adil biçimde paylaşılmıştır.
 </p>
 
 <div class="sekil">
   {svg_deney5_akis_ve_deney3_kurban()}
-  <div class="sekil-alt">Şekil 6: (A) Deney 3'te dönen kurban seçiminin 4 ara-işleyici arasındaki adil dağılımı ve (B) Deney 5 döngüsel akış korunumu.</div>
+  <div class="sekil-alt">Şekil 6: (a) Deney 3'te dönen kurban seçiminin adil dağılımı ve (b) Deney 5 döngüsel akış korunumu.</div>
 </div>
 
 <h2>6.3 Kilit Beklemesi ile Tampon Darboğazının Ayrıştırılması (Deney 4 ve Deney 5)</h2>
 <p>
-Deney 4 ve Deney 5'te toplam bekleme süreleri (sırasıyla 131,17 ms ve 197,27 ms) ve bloke oranları (%65,64
-ve %78,16) son derece yüksektir; hatta ortalama bekleme süresi açısından Deney 3'ü (43,15 ms) aşmaktadır.
-Ancak telemetri alt sistemimizin <em>kilit beklemesi</em> ile <em>tampon beklemesini</em> ayrı ölçmesi kritik
-bir gerçeği açığa çıkarmaktadır:
+Deney 4 (131,17 ms) ve Deney 5 (197,27 ms) ortalama bekleme süreleri bakımından Deney 3'ü (43,15 ms) aşsa da,
+telemetrinin iki bekleme türünü ayırması kritik farkı gösterir: Deney 3'te kilit beklemesi <strong>33,20 ms</strong>
+iken, Deney 4–5'te yalnızca <strong>0,027–0,028 ms</strong> düzeyindedir (yaklaşık 1.200 kat düşük). Deney 4–5'teki
+gecikmenin neredeyse tamamı boş tampon beklemekten (%0,67 ve %0,36 doluluk) doğmaktadır. Deney 5'te A↔B
+döngüsündeki her öğenin %50 olasılıkla B'ye yönlenmesi, A üzerindeki trafiği teorik geometrik seri toplamı
+olan 2,00× değerine neredeyse birebir uyarak <strong>2,011× (1.820 öğe)</strong> seviyesine taşımıştır.
 </p>
-<ul>
-  <li>Deney 3'te ortalama kilit beklemesi <strong>33,20 ms</strong> iken, Deney 4 ve Deney 5'te kilit beklemesi
-  yalnızca <strong>0,027–0,028 ms</strong> düzeyindedir (yaklaşık 1.200 kat daha düşük).</li>
-  <li>Deney 4 ve 5'teki yüksek gecikmenin %99,9'u senkronizasyon çekişmesinden değil, <strong>tamponun boş
-  kalmasından</strong> (doluluk %0,67 ve %0,36) kaynaklanmaktadır.</li>
-  <li>Deney 5'te harici üreticiler dakikada 905 öğe üretmesine rağmen, A→B→A geri besleme halkasında her öğenin
-  %50 olasılıkla C1/C2 üzerinden B'ye yönlenip C3–C8 üzerinden A'ya dönmesi nedeniyle A tamponu üzerindeki iç
-  trafik teorik geometrik seri toplamı olan <em>2,00×</em> değerine neredeyse birebir uyarak <strong>2,011×
-  (1.820 öğe)</strong> olarak gerçekleşmiştir. B tamponuna 6 tüketicinin atanması ise kaynak dengesizliği yaratarak
-  p95 bekleme süresini 725,5 ms'ye ve en uzun tekil bloklanmayı 2.600 ms'ye çıkarmıştır.</li>
-</ul>
 
-<div class="kutu kutu-uyari">
-  <div class="kutu-baslik">Önemli Performans Bulgusu: Neden Salt Zaman Aşımı Kilitlenme Tespiti Yetersizdir?</div>
-  Deney 5'te C4 iş parçacığının tekil bekleme süresi 2.398 ms'ye kadar ulaşmıştır. Basit bir "1 saniye işlem
-  yapmayan iş parçacığı kilitlenmiştir" kuralı kullanılsaydı, Deney 4 ve Deney 5 onlarca yanlış kilitlenme
-  alarmı üretecekti. Geliştirilen WFG tabanlı 3-renkli DFS gözcüsü ise her iki deneyde de döngü olmadığını
-  kesin biçimde doğrulayarak <strong>0 yanlış pozitif</strong> ile %100 sınıflandırma doğruluğu göstermiştir.
+<div class="not-kutu vurgu">
+  <div class="not-baslik">Kritik Bulgulama: Grafik İndirgeme ile Salt Zaman Aşımının Farkı</div>
+  Deney 5'te tekil tüketici beklemesi 2.600 ms'ye ulaşmıştır. Sabit bir zaman aşımı kuralı kullanıldığında Deney 4
+  ve Deney 5 çok sayıda yanlış kilitlenme alarmı üretecekken, Grafik İndirgeme + Floyd gözcüsü her iki deneyde de
+  döngü olmadığını kanıtlayarak <strong>0 yanlış pozitif</strong> ile %100 sınıflandırma doğruluğu elde etmiştir.
 </div>
 
-<!-- ==================== BOLUM 7: SONUC ==================== -->
-<h1><span class="no">7</span>Sonuç</h1>
+<!-- ==================== 7. SONUC ==================== -->
+<h1>7. Sonuç</h1>
 
 <p>
-Bu projede, işletim sistemlerinin temel eşzamanlılık problemlerinden biri olan çoklu iş parçacıklı
-Üretici–Tüketici ve zincirleme veri hattı problemi, C11 ve POSIX iş parçacıkları üzerinde sıfırdan,
-taşınabilir ve modüler bir mimariyle gerçekleştirilmiştir. Tasarlanan sistem tüm şartname gereksinimlerini
-karşılamış; 11 otomatik birim testi ve beş ayrı 60 saniyelik deneysel senaryo ile uçtan uca doğrulanmıştır.
+Bu projede çoklu iş parçacıklı Üretici–Tüketici ve zincirleme veri hattı problemi, C11 ve POSIX standartlarında
+özgün ve taşınabilir bir mimariyle gerçekleştirilmiştir. Sonlu durumlu sözcük çözümleyici, monotonik çift imleçli
+dairesel tamponlar, izlenebilir mantıksal kilitler ve Grafik İndirgeme + Floyd tabanlı çift katmanlı kilitlenme
+gözcüsü 11 otomatik birim testi ve beş adet 60 saniyelik gerçek deneyle doğrulanmıştır.
 </p>
 
-<h2>7.1 Elde Edilen Temel Kazanımlar</h2>
 <ol>
-  <li><strong>Ölçeklenebilir ve Güvenli Senkronizasyon:</strong> Kısa kritik bölgeler ve ayrık kilit protokolü
-  sayesinde 20 iş parçacıklı yüksek yük altında 50.354 öğe sıfır veri kaybı, %3,47 gibi düşük kilit çekişmesi
-  ve 5,08 kat doğrusal verim artışıyla işlenmiştir.</li>
-  <li><strong>Kesin Kilitlenme Analizi ve Sıfır Yanlış Pozitif:</strong> Çift Katmanlı RAG/WFG gözcüsü,
-  Deney 3'te zıt kilit sırasından doğan 2.409 gerçek AB-BA kilitlenmesini tam döngü yoluyla tespit edip
-  dönen kurban mekanizmasıyla adil biçimde kurtarmış; buna karşılık yoğun darboğaz yaşanan Deney 4 ve Deney 5'te
-  hiçbir yanlış kilitlenme uyarısı vermeden uzun bloklanmaları doğru biçimde ayrıştırmıştır.</li>
-  <li><strong>Derinlemesine Performans Görünürlüğü:</strong> Kilit beklemesi, tampon beklemesi, medyan/p95
-  gecikmeler, tampon doluluk oranları ve süreç CPU kullanımının birlikte ölçülmesi; darboğazların nedenini
-  tahmine bırakmadan nicel olarak kanıtlamayı sağlamıştır.</li>
+  <li><strong>Ölçeklenebilir Senkronizasyon:</strong> Kısa kritik bölgeler ve ayrık kilit protokolü ile 20 iş
+  parçacığında 50.354 öğe sıfır veri kaybı, %3,47 çekişme ve 5,08 kat doğrusal verim artışı sağlanmıştır.</li>
+  <li><strong>Kesin Kilitlenme Analizi:</strong> Deney 3'te 2.409 gerçek AB-BA kilitlenmesi tam döngü yoluyla
+  yakalanıp açlık olmadan kurtarılırken, darboğaz senaryolarında (Deney 4–5) 0 yanlış pozitif üretilmiştir.</li>
+  <li><strong>Nicel Performans Görünürlüğü:</strong> Kilit ve tampon beklemelerinin p50/p95 dağılımıyla birlikte
+  ayrı ölçülmesi, darboğaz kök nedenlerinin tahmin yerine doğrudan veriye dayalı açıklanmasını sağlamıştır.</li>
 </ol>
 
-<h2>7.2 Sınırlılıklar ve Gelecek Geliştirmeler</h2>
 <p>
-Mevcut tasarımda izlenebilir tampon kilidi tek süreç içi POSIX iş parçacıkları arasında çalışmaktadır ve
-gözcü 20 ms'lik periyodik tarama yapmaktadır. İleriye dönük çalışmalarda bu mimari üç yönde genişletilebilir:
-(i) çok süreçli (multi-process) uygulamalar için paylaşılan bellek (shared memory) destekli RAG yapısı,
-(ii) Deney 3'teki zıt kilit sıralamasını çalışma anında önlemek üzere küresel kilit sıralama (lock ordering)
-veya Bankacı Algoritması tabanlı önleyici tahsis modu ve (iii) Deney 4–5 gibi dengesiz iş yüklerinde boşta
-bekleyen tüketici havuzunu dinamik olarak ölçekleyen uyarlanabilir iş parçacığı havuzu (adaptive thread pool).
+İleriye dönük olarak sistem; çok süreçli yapılar için paylaşılan bellek destekli RAG, çalışma anında kilit
+sıralamasını zorlayan önleyici Bankacı/sıralama modu ve dengesiz iş yüklerinde boşta bekleyen tüketicileri
+uyarlayan dinamik iş parçacığı havuzu ile genişletilebilir.
 </p>
-
-<div class="kutu">
-  <div class="kutu-baslik">Özet Değerlendirme</div>
-  Gerçekleştirilen deneyler, eşzamanlı sistemlerde başarımın yalnızca iş parçacığı sayısını artırmakla değil;
-  doğru tampon boyutlandırması, katı kilit sıralama disiplini, kısa kritik bölgeler ve grafik tabanlı izleme
-  araçlarıyla birlikte sağlandığını somut verilerle ortaya koymuştur.
-</div>
 
 <h2>Kaynakça</h2>
 <ul>
-  <li>Silberschatz, A., Galvin, P. B., &amp; Gagne, G. (2018). <em>Operating System Concepts</em> (10th ed.). Wiley. (Bölüm 6–8: Senkronizasyon Araçları ve Kilitlenmeler).</li>
-  <li>Tanenbaum, A. S., &amp; Bos, H. (2023). <em>Modern Operating Systems</em> (5th ed.). Pearson. (Bölüm 2 &amp; 6: Süreçler, İş Parçacıkları ve Kilitlenme Analizi).</li>
-  <li>IEEE &amp; The Open Group (2018). <em>POSIX.1-2017 (IEEE Std 1003.1)</em> — Threads, Condition Variables, Monotonic Clock ve Resource Usage Arayüzleri.</li>
-  <li>Vitter, J. S. (1985). Random Sampling with a Reservoir. <em>ACM Transactions on Mathematical Software</em>, 11(1), 37–57.</li>
+  <li>Coffman, E. G., Elphick, M., &amp; Shoshani, A. (1971). System Deadlocks. <em>ACM Computing Surveys</em>, 3(2), 67–78.</li>
+  <li>Silberschatz, A., Galvin, P. B., &amp; Gagne, G. (2018). <em>Operating System Concepts</em> (10th ed.). Wiley.</li>
+  <li>Tanenbaum, A. S., &amp; Bos, H. (2023). <em>Modern Operating Systems</em> (5th ed.). Pearson.</li>
+  <li>IEEE &amp; The Open Group (2018). <em>POSIX.1-2017 (IEEE Std 1003.1)</em> — Threads, Condition Variables ve Monotonic Clock.</li>
+  <li>Vitter, J. S. (1985). Random Sampling with a Reservoir. <em>ACM Trans. Math. Softw.</em>, 11(1), 37–57.</li>
 </ul>
 
 </body>
@@ -1418,16 +1241,12 @@ bekleyen tüketici havuzunu dinamik olarak ölçekleyen uyarlanabilir iş parça
 
 
 def pdf_sayfa_sayisi(pdf_yolu):
-    """Ek kutuphane gerektirmeden PDF icindeki sayfa sayisini okur."""
     veri = Path(pdf_yolu).read_bytes()
-    # Chrome PDF ciktilarinda /Type /Page (Pages haric) sayimi guvenilirdir
-    import re
-    eslesmeler = re.findall(rb"/Type\s*/Page\b", veri)
-    return len(eslesmeler)
+    return len(re.findall(rb"/Type\s*/Page\b", veri))
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Teknik Rapor PDF ureticisi")
+    parser = argparse.ArgumentParser(description="Klasik Akademik Teknik Rapor PDF ureticisi")
     parser.add_argument("--uyeler", nargs="+", default=["Semih Alıcı"],
                         help="Kapak sayfasinda gorunecek grup uyesi adlari")
     args = parser.parse_args()
